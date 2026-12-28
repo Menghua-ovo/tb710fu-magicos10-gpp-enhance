@@ -1,0 +1,14 @@
+# Build & signing artifacts (never commit private keystores or build caches)
+*.jks
+*.keystore
+*.o
+*.class
+*.dex
+build/
+dist/
+out/
+*.zip
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

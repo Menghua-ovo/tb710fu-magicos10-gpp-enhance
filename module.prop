@@ -1,0 +1,6 @@
+id=tb710_magicos10_gpp_enhance
+name=TB710FU MagicOS 10 高通原生超分插帧增强
+version=v1.0
+versionCode=100
+author=Menghua & Antigravity
+description=TB710FU (SM8650Q) 移植 MagicOS 10 专属：Adreno 750 单 Pass SGSR v1 GPU 超分 + Hexagon HTP v75 原生 G-FRC 硬件插帧并发（支持 1×/2×/3×/4×、游戏内 1 秒无感秒热切 120↔60 帧与 SGSR 锐化）、荣耀游戏管家侧边栏永久抗升级零游戏注入桥接（无桌面图标）、视频 VPP 底层就绪、KSU WebUI 全局/单游戏精确控制，零改分区纯净可逆。
