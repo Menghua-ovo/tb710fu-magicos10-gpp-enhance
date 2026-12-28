@@ -1,4 +1,4 @@
-# TB710FU MagicOS 10 高通原生超分插帧与 HDR/VPP 增强模块 (`v1.1.2`)
+# TB710FU MagicOS 10 高通原生超分插帧与 HDR/VPP 增强模块 (`v1.1.3`)
 
 专为 **联想拯救者 Y700 四代 / TB710FU（SM8650Q `pineapple`，移植 MagicOS 10）** 打造的纯内存系统级画质与帧率增强模块。
 
@@ -17,13 +17,18 @@
    - 视觉配色 100% 对齐荣耀原厂侧边栏：**深灰黑卡片底（`#242426`）+ 荣耀活力橙高亮标签（`#FA782D`）+ 纯白文字（`#FFFFFF`）**。
    - 内置免升级失效的 `DexLocator` 自动扫描器，抗荣耀游戏管家版本更新。
 
-3. **高通原生 VPP 视频 AI 超分与光流补帧**
+3. **高通原生 VPP 视频 AI 超分与光流补帧（实机并发验真）**
    - 在 `video_system_specs.json` 注册本机原厂 `libqc2vppfilter.so`，通过作用域严格限定的 `MediaCodec` 桥接为硬解视频注入 **AIS 2× AI 超分** + **CVP FRC 光流补帧（2×/3×/4×）** + **50/50 硬件分屏 DEMO**。
+   - **TB710FU 实机压测数据**（`c2.qti.avc.decoder` 输入 `1280×720@30fps`）：
+     - 仅 AIS 2×：`1280×720` → **`2560×1440`**（`60 → 59` 帧）；
+     - 仅 FRC 2×：`1280×720@30fps` → **`1280×720@60fps`**（`60 → 114` 帧）；
+     - **AIS 2× + FRC 2× 并发**：`1280×720@30fps` → **`2560×1440@60fps`**（`60 → 112` 帧）。
+   - 提示：标准 Android Java `MediaCodec + Surface` 播放器（如 B 站官方、抖音、YouTube、腾讯视频、爱奇艺、MX Player、Chrome/Edge 浏览器等）自动命中；基于 C NDK `AMediaCodec` / ByteBuffer 的播放器（如 `mpv` / `PiliPlus`、`HnAVFoundationPlayer`）将在后续版本评估原生 C++ 侧拦截适配。
    - 配备系统控制中心快捷磁贴（`视频 AI 超分` / `视频光流补帧`）、电池温控熔断保护与 KSU WebUI 实时命中日志。
 
-4. **纯净零弹窗装包 + 自动启用并勾选 LSPosed 作用域**
-   - 桥接 APK 采用 KernelSU Systemless 挂载至 `/product/app/TB710GPPBridge/TB710GPPBridge.apk`，彻底告别荣耀 `HwAdbManager` 的「来自 PC 工具」安装确认弹窗，且不修改系统安全开关。
-   - 内置基于系统 `/system/lib64/libsqlite.so` 的轻量二进制 `bin/tb710_lsp_scope`，刷入及开机早期自动在 LSPosed 中启用模块并精确勾选「荣耀游戏管家 + 30 个视频/浏览器应用」（严禁任何游戏入列）。
+4. **零 metamodule 依赖纯内存自挂载 + 零安装弹窗 + 自动启用并勾选 LSPosed 作用域**
+   - 桥接 APK 存放于模块 `files/TB710GPPBridge.apk`，由 `post-fs-data.sh` 通过纯内存只读 `overlay` 自主挂载至 **`/system_ext/app/TB710GPPBridge/TB710GPPBridge.apk`**（零 `pm install`、彻底告别荣耀「来自 PC 工具」弹窗、不依赖 `magic_mount_rs`、原生 `ksud 3.x` 开箱即用、且与主线模块 `/product/app` 等挂载完全零冲突）。
+   - 内置基于系统 `/system/lib64/libsqlite.so` 的轻量二进制 `bin/tb710_lsp_scope`，开机严格校验 `/system_ext/app/TB710GPPBridge/TB710GPPBridge.apk` 真实存在后再自动在 LSPosed 中启用模块并勾选作用域（严禁任何游戏入列）。
 
 ---
 
@@ -89,4 +94,4 @@
 
 在 KernelSU 管理器卸载本模块并重启即可完全还原：
 - `uninstall.sh` 会自动停止守护、重置所有内存属性、清理 `/data/adb/tb710_gpp_enhance` 及视频 VPP `Settings.Global` 键；
-- `/product/app/TB710GPPBridge` 与所有 tmpfs `bind-mount` 随重启彻底消失，零分区修改、零系统残留。
+- `/system_ext/app/TB710GPPBridge` 的只读 `overlay` 与所有 tmpfs `bind-mount` 随重启彻底消失，零分区修改、零系统残留。

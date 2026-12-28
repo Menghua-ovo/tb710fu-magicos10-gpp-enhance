@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="xposed_scope">
+        <item>com.hihonor.gameassistant</item>
+        <item>com.hihonor.hnvideoplayer</item>
+        <item>com.zui.gallery</item>
+        <item>com.hihonor.youku.video</item>
+        <item>tv.danmaku.bili</item>
+        <item>tv.danmaku.bilibilihd</item>
+        <item>com.ss.android.ugc.aweme</item>
+        <item>com.google.android.youtube</item>
+        <item>org.videolan.vlc</item>
+        <item>com.mxtech.videoplayer.ad</item>
+        <item>com.mxtech.videoplayer.pro</item>
+    </string-array>
+</resources>

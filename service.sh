@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# TB710FU MagicOS 10 GPP + SGSR + HDR + VPP Enhance (v1.1.1) - service.sh
+# TB710FU MagicOS 10 GPP + SGSR + HDR + VPP Enhance (v1.1.3) - service.sh
 # 首行 cd / 避免持有 /data 目录句柄影响关机卸载
 cd /
 
@@ -20,19 +20,19 @@ if [ "$(getprop ro.tb710.gpp.active)" != "1" ]; then
     exit 0
 fi
 
-# 1. 为 Systemless 挂载的桥接 APK (/product/app/TB710GPPBridge) 授予磁贴权限（零 pm install、零弹窗）
+# 1. 为纯内存 overlay 挂载的桥接 APK (/system_ext/app/TB710GPPBridge) 授予磁贴权限（零 pm install、零弹窗）
 pm grant "$PKG" android.permission.WRITE_SECURE_SETTINGS >/dev/null 2>&1 || true
 
-# 2. 确保 LSPosed 模块启用并锁定精确作用域（GameAssistant + 视频应用，0 游戏）
+# 2. 确保 LSPosed 模块启用并锁定精确作用域（仅在真实挂载时写入，GameAssistant + 视频应用，0 游戏）
 if [ -x "$MODDIR/tb710_sync_lsp_scope.sh" ]; then
-    "$MODDIR/tb710_sync_lsp_scope.sh" "$MODDIR" >/dev/null 2>&1 || true
+    "$MODDIR/tb710_sync_lsp_scope.sh" "$MODDIR" --require-mounted >/dev/null 2>&1 || true
 fi
 
 # 3. 首次冷装初始化视频 VPP 默认 Settings.Global（保留用户后续修改）
 if [ "$(getprop ro.tb710.vpp_video_ready)" = "1" ]; then
     _inited=$(settings get global tb710_vpp_initialized 2>/dev/null)
     if [ "$_inited" != "1" ]; then
-        _wl_csv="com.hihonor.hnvideoplayer,com.zui.gallery,com.hihonor.youku.video,tv.danmaku.bili,tv.danmaku.bilibilihd,com.ss.android.ugc.aweme,dev.margbug.mydouyin,com.tencent.qqlive,com.qiyi.video,com.qiyi.video.pad,com.youku.phone,com.smile.gifmaker,com.google.android.youtube,com.twitter.android,xyz.nextalone.nagram,nu.gpu.nagram,nu.gpu.nagramx,org.telegram.messenger,org.telegram.messenger.web,org.thunderdog.challegram,com.pikcloud.pikpak,com.quark.browser,com.android.chrome,com.microsoft.emmx,com.UCMobile,mark.via,com.mxtech.videoplayer.ad,com.mxtech.videoplayer.pro,org.videolan.vlc,com.xingin.xhs"
+        _wl_csv="com.hihonor.hnvideoplayer,com.zui.gallery,com.hihonor.youku.video,tv.danmaku.bili,tv.danmaku.bilibilihd,com.example.piliplus,com.ss.android.ugc.aweme,dev.margbug.mydouyin,com.tencent.qqlive,com.qiyi.video,com.qiyi.video.pad,com.youku.phone,com.smile.gifmaker,com.google.android.youtube,com.twitter.android,xyz.nextalone.nagram,nu.gpu.nagram,nu.gpu.nagramx,org.telegram.messenger,org.telegram.messenger.web,org.thunderdog.challegram,com.pikcloud.pikpak,com.quark.browser,com.android.chrome,com.microsoft.emmx,com.UCMobile,mark.via,com.mxtech.videoplayer.ad,com.mxtech.videoplayer.pro,org.videolan.vlc,com.xingin.xhs"
         if [ -s "$VPP_WL_FILE" ]; then
             _wl_csv=$(tr -d '\r' < "$VPP_WL_FILE" | grep -v '^[[:space:]]*#' | grep -E '^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$' | tr '\n' ',' | sed 's/,$//')
         fi

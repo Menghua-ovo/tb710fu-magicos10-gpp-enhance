@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# TB710FU MagicOS 10 GPP + SGSR + HDR + VPP Enhance (v1.1.0) - post-fs-data.sh
+# TB710FU MagicOS 10 GPP + SGSR + HDR + VPP Enhance (v1.1.3) - post-fs-data.sh
 # 严格零 sleep、单一纯内存 tmpfs (/mnt/tb710_gpp) 单文件 bind-mount、现场原厂字节严格校验热补丁、
 # 绝不写 persist.*、绝不改动任何系统分区、绝不触碰主线模块 tb710_magicos10_aio。
 
@@ -266,10 +266,32 @@ else
 fi
 
 # ==================================================================
-# 8. 开机早期同步 LSPosed 自动启用与作用域（零 sleep，早于 lspd 加载配置）
+# 8. /system_ext/app/TB710GPPBridge (纯内存 ro overlay 自挂载，零 metamodule 依赖、零主线冲突)
+# ==================================================================
+OK_BRIDGE=0
+OV_SE_APP="$TMP_ROOT/ov_se_app"
+if [ -d /system_ext/app ] && [ -f "$MODDIR/files/TB710GPPBridge.apk" ]; then
+    mkdir -p "$OV_SE_APP/TB710GPPBridge" 2>/dev/null || true
+    cp -f "$MODDIR/files/TB710GPPBridge.apk" "$OV_SE_APP/TB710GPPBridge/TB710GPPBridge.apk" 2>/dev/null
+    chmod 0755 "$OV_SE_APP" "$OV_SE_APP/TB710GPPBridge" 2>/dev/null || true
+    chmod 0644 "$OV_SE_APP/TB710GPPBridge/TB710GPPBridge.apk" 2>/dev/null || true
+    chown -R 0:0 "$OV_SE_APP" 2>/dev/null || true
+    chcon -R u:object_r:system_file:s0 "$OV_SE_APP" 2>/dev/null || true
+    if mount -t overlay overlay -o ro,lowerdir="$OV_SE_APP:/system_ext/app" /system_ext/app 2>/dev/null; then
+        OK_BRIDGE=1
+        log "bridge_apk=ok(/system_ext/app)"
+    else
+        log "bridge_apk=mount_fail"
+    fi
+else
+    log "bridge_apk=missing"
+fi
+
+# ==================================================================
+# 9. 开机早期同步 LSPosed 自动启用与作用域（零 sleep，严格校验实际挂载后再写库）
 # ==================================================================
 if [ -x "$MODDIR/tb710_sync_lsp_scope.sh" ]; then
-    _lsp_out=$("$MODDIR/tb710_sync_lsp_scope.sh" "$MODDIR" 2>&1 || true)
+    _lsp_out=$("$MODDIR/tb710_sync_lsp_scope.sh" "$MODDIR" --require-mounted 2>&1 || true)
     [ -n "$_lsp_out" ] && log "lsp_sync=$_lsp_out"
 fi
 
@@ -279,5 +301,5 @@ if [ "$OK_VPP_SO" = "1" ] && [ "$OK_VPP_XML" = "1" ] && [ "$OK_SESS" = "1" ] && 
 fi
 "$RP" -n ro.tb710.gpp.active "$GPP_ACTIVE" 2>/dev/null || true
 "$RP" -n ro.tb710.vpp_video_ready "$OK_VPP_JSON" 2>/dev/null || true
-log "gpp_active=$GPP_ACTIVE vpp_video_ready=$OK_VPP_JSON"
+log "gpp_active=$GPP_ACTIVE vpp_video_ready=$OK_VPP_JSON bridge_apk_ok=$OK_BRIDGE"
 chmod 0644 "$LOG_FILE" 2>/dev/null || true

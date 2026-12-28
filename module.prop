@@ -1,6 +1,6 @@
 id=tb710_magicos10_gpp_enhance
 name=TB710FU MagicOS 10 高通原生超分插帧与 HDR/VPP 增强
-version=v1.1.1
-versionCode=111
+version=v1.1.3
+versionCode=113
 author=Menghua & Antigravity
-description=TB710FU (SM8650Q) 移植 MagicOS 10 专属 v1.1.1：① 移除荣耀游戏管家原版「福利」页，在「性能」与「工具」之间原生嵌入独立「帧画」页（不遮挡右侧 72% 画面、无压暗），支持超帧倍率/分辨率/SGSR 与 6 档影视级 HDR 视效 + 6 滑块实时精调 + 全局 50/50 分屏验真；② Adreno 750 单 Pass SGSR v1 + BT.2408 感知 HDR + Hexagon HTP v75 G-FRC 硬件插帧并发（零游戏注入）；③ 高通原生 VPP 视频超分 AIS 2× + 光流补帧 FRC（控制中心磁贴 + WebUI）；④ 纯净零弹窗装包 + 自动启用并勾选 LSPosed 作用域，零改分区可逆。
+description=TB710FU (SM8650Q) 移植 MagicOS 10 专属 v1.1.3：① 移除荣耀游戏管家原版「福利」页，在「性能」与「工具」之间原生嵌入独立「帧画」页（灰黑橙白原厂风、右侧 72% 画面零遮挡），支持超帧/分辨率/SGSR + 6 档强化 HDR + 6 滑块实时精调 + 50/50 橙线分屏；② 桥接 APK 升级为纯内存 /system_ext/app ro overlay 自挂载，彻底免 metamodule（原生 KSU 3.x 开箱即用）、零安装弹窗、与主线模块 /product/app 零冲突；③ 高通原生 VPP 视频超分 AIS 2× (720p→1440p) + 光流补帧 FRC (30→60fps) 实机并发验真，零改分区可逆。

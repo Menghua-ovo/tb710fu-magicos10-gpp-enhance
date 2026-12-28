@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.1.3 (2026-12-29)
+- **彻底摆脱 metamodule 依赖 + 与主线 `/product/app` 零竞态**：删除模块内 `system/` 目录，桥接 APK 迁至 `files/TB710GPPBridge.apk`，由 `post-fs-data.sh` 第 8 步以纯内存只读 `overlay` 自主挂载至 `/system_ext/app/TB710GPPBridge/TB710GPPBridge.apk`；原生 `ksud 3.3.1`（无 `magic_mount_rs`）与有 metamodule 设备 100% 通用，零弹窗、0 条 SELinux AVC。
+- **消除假阳性 `lsp_sync=OK`**：`tb710_sync_lsp_scope.sh` 新增 `--require-mounted` 真实挂载校验与 `--preinstall` 预注册模式。
+- **高通原生视频 VPP 实机硬件并发验真**：TB710FU 实机 `c2.qti.avc.decoder` + `libqc2vppfilter.so` 压测证实 `1280x720@30fps -> 2560x1440@60fps`（AIS 2× AI 超分 + CVP FRC 2× 光流补帧并发，`60 -> 112` 帧）。
+- **遥测与文档完善**：WebUI 遥测新增 `pidof media.hwcodec`、默认视频白名单补充 `com.example.piliplus`、统一所有脚本与 `BridgeEntry` 版本号为 `v1.1.3`，并归档完整 C/Java 源码与 ZUXOS v2 只读采集脚本。
 ## v1.1.2 (2026-12-28)
 - **视觉统一（荣耀原厂灰黑橙白风）**：提取荣耀游戏管家原厂色板，将「帧画」页重构为深灰黑卡片底 (`#242426`) + 荣耀活力橙实心标签 (`#FA782D`) + 纯白文字 (`#FFFFFF`)，同步为 6 滑块进度条与 50/50 分屏中线统一橙色。
 - **强化单 Pass HDR 着色器算法**：重写 `libMotionEngine.so` 的 `applyStudioVisual()`，彻底去除高光与暗部/对比度互相抵消、将宽核去雾清晰度采样半径扩至 `6.5px`、大幅解放 6 档风格区分度与 6 滑块手感（实机 HDR 验收通过）。

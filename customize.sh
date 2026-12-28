@@ -1,7 +1,7 @@
 #!/system/bin/sh
 ui_print "=============================================="
 ui_print " TB710FU MagicOS 10 高通原生超分/插帧/HDR/VPP"
-ui_print " 版本: v1.1.1 (零改分区 · 零游戏注入 · 零弹窗)"
+ui_print " 版本: v1.1.3 (零改分区 · 零游戏注入 · 零弹窗 · 零 metamodule 依赖)"
 ui_print "=============================================="
 
 # 1. 严格机型与底层二进制防误刷门禁
@@ -19,9 +19,7 @@ fi
 
 ui_print "- Setting script & binary permissions..."
 chmod 0755 "$MODPATH"/*.sh "$MODPATH/bin/tb710_lsp_scope" 2>/dev/null || true
-chmod 0644 "$MODPATH/bin/libMotionEngine.so" "$MODPATH/files/gppservice.policy" 2>/dev/null || true
-chmod 0755 "$MODPATH/system" "$MODPATH/system/product" "$MODPATH/system/product/app" "$MODPATH/system/product/app/TB710GPPBridge" 2>/dev/null || true
-chmod 0644 "$MODPATH/system/product/app/TB710GPPBridge/TB710GPPBridge.apk" 2>/dev/null || true
+chmod 0644 "$MODPATH/bin/libMotionEngine.so" "$MODPATH/files/gppservice.policy" "$MODPATH/files/TB710GPPBridge.apk" 2>/dev/null || true
 
 # 2. 初始化持久化用户配置目录（升级覆盖保留用户配置）
 CFG_DIR=/data/adb/tb710_gpp_enhance
@@ -106,6 +104,7 @@ com.zui.gallery
 com.hihonor.youku.video
 tv.danmaku.bili
 tv.danmaku.bilibilihd
+com.example.piliplus
 com.ss.android.ugc.aweme
 dev.margbug.mydouyin
 com.tencent.qqlive
@@ -136,22 +135,23 @@ VWLEOF
     ui_print "- Initialized curated video VPP whitelist (30 media/browser apps, 0 games)."
 fi
 
-# 3. 彻底告别荣耀「来自 PC 工具」安装弹窗：
-#    桥接 APK 已改为 KernelSU Systemless (/product/app/TB710GPPBridge/TB710GPPBridge.apk)
-#    纯内存挂载，全程零 pm install，不修改系统安全开关！
+# 3. 彻底告别荣耀「来自 PC 工具」安装弹窗且零 metamodule 依赖：
+#    桥接 APK 存放于 $MODPATH/files/TB710GPPBridge.apk，开机由 post-fs-data.sh
+#    以纯内存 ro overlay 自主挂载至 /system_ext/app/TB710GPPBridge/TB710GPPBridge.apk
+#    （零 pm install、不依赖 magic_mount_rs、与主线模块 /product/app 零冲突）
 PKG=com.tb710.gppbridge
 if [ "$(getprop sys.boot_completed)" = "1" ]; then
     _cur_path=$(pm path "$PKG" 2>/dev/null | head -n 1 | sed 's/^package://')
     case "$_cur_path" in
         /data/app/*)
-            ui_print "- Cleaning legacy /data/app bridge package (migrating to zero-popup /product/app)..."
+            ui_print "- Cleaning legacy /data/app bridge package (migrating to zero-popup /system_ext/app)..."
             pm uninstall "$PKG" >/dev/null 2>&1 || true
             sleep 1
             ;;
     esac
 
-    ui_print "- Auto-enabling LSPosed module & syncing scope (GameAssistant + Video apps, 0 games)..."
-    _res=$("$MODPATH/tb710_sync_lsp_scope.sh" "$MODPATH" 2>&1 || true)
+    ui_print "- Pre-registering LSPosed module & syncing scope (GameAssistant + Video apps, 0 games)..."
+    _res=$("$MODPATH/tb710_sync_lsp_scope.sh" "$MODPATH" --preinstall 2>&1 || true)
     if [ -n "$_res" ]; then
         ui_print "  LSPosed sync: $_res"
     else
@@ -160,10 +160,10 @@ if [ "$(getprop sys.boot_completed)" = "1" ]; then
 fi
 
 ui_print "----------------------------------------------"
-ui_print " [完成] 请重启平板激活 v1.1.1 全部功能："
-ui_print " 1) 荣耀游戏管家原版「福利」页已替换为原生「帧画」页"
-ui_print "    位于「性能」与「工具」之间，不遮挡右侧 72% 画面！"
-ui_print "    支持超帧/分辨率/SGSR + 6 档 HDR + 6 滑块 + 50/50 分屏"
-ui_print " 2) 桥接 APK 已切换纯内存系统级挂载，彻底告别安装弹窗"
-ui_print " 3) 视频 VPP AIS 2x + FRC 已自动启用并勾选视频作用域"
+ui_print " [完成] 请重启平板激活 v1.1.3 全部功能："
+ui_print " 1) 荣耀游戏管家原版「福利」页替换为原生「帧画」页"
+ui_print "    （性能|帧画|工具，灰黑橙白原厂风，右侧 72% 画面零遮挡）"
+ui_print " 2) 桥接 APK 升级为纯内存 /system_ext/app ro overlay 自挂载"
+ui_print "    兼容原生 KSU 3.x（无需 metamodule）且与主线零冲突、零弹窗"
+ui_print " 3) 视频 VPP 实机验真 720p->1440p AIS 2x + 30->60fps FRC 并发"
 ui_print "----------------------------------------------"
