@@ -1,7 +1,7 @@
 #!/system/bin/sh
 ui_print "=============================================="
 ui_print " TB710FU MagicOS 10 高通原生超分/插帧/HDR/VPP"
-ui_print " 版本: v1.1.0 (零改分区 · 零游戏注入)"
+ui_print " 版本: v1.1.1 (零改分区 · 零游戏注入 · 零弹窗)"
 ui_print "=============================================="
 
 # 1. 严格机型与底层二进制防误刷门禁
@@ -20,6 +20,8 @@ fi
 ui_print "- Setting script & binary permissions..."
 chmod 0755 "$MODPATH"/*.sh "$MODPATH/bin/tb710_lsp_scope" 2>/dev/null || true
 chmod 0644 "$MODPATH/bin/libMotionEngine.so" "$MODPATH/files/gppservice.policy" 2>/dev/null || true
+chmod 0755 "$MODPATH/system" "$MODPATH/system/product" "$MODPATH/system/product/app" "$MODPATH/system/product/app/TB710GPPBridge" 2>/dev/null || true
+chmod 0644 "$MODPATH/system/product/app/TB710GPPBridge/TB710GPPBridge.apk" 2>/dev/null || true
 
 # 2. 初始化持久化用户配置目录（升级覆盖保留用户配置）
 CFG_DIR=/data/adb/tb710_gpp_enhance
@@ -31,7 +33,7 @@ if [ ! -f "$CFG_DIR/global.conf" ]; then
 # interp_mult: 对外直观倍率 1=1x(仅超分) 2=2x(推荐) 3=3x 4=4x
 # base_fps: 游戏原生帧率 30 / 45 / 60 / 72
 # sgsr_mode: 0=关闭(双线性) 1=均衡(1.6) 2=锐利(2.4 推荐默认)
-# hdr_mode: 0=关闭 1=自然HDR 2=炫彩HDR 3=影院对比 4=分屏A/B
+# hdr_mode: 0=默认原画 1=自然HDR 2=鲜艳通透 3=暗区夜视FPS 4=电影青橙HDR 5=暖纸护眼
 target_w=2560
 target_h=1600
 sgsr_mode=2
@@ -134,33 +136,34 @@ VWLEOF
     ui_print "- Initialized curated video VPP whitelist (30 media/browser apps, 0 games)."
 fi
 
-# 3. 静默安装无图标统一桥接 APK（零弹窗）+ 自动授权磁贴 + 自动启用并勾选 LSPosed 作用域
+# 3. 彻底告别荣耀「来自 PC 工具」安装弹窗：
+#    桥接 APK 已改为 KernelSU Systemless (/product/app/TB710GPPBridge/TB710GPPBridge.apk)
+#    纯内存挂载，全程零 pm install，不修改系统安全开关！
 PKG=com.tb710.gppbridge
 if [ "$(getprop sys.boot_completed)" = "1" ]; then
-    if [ -f "$MODPATH/TB710FU_GPP_Bridge.apk" ]; then
-        ui_print "- Installing headless GPP & VPP Bridge APK silently..."
-        if pm install -r -g "$MODPATH/TB710FU_GPP_Bridge.apk" >/dev/null 2>&1 \
-            || pm install -r "$MODPATH/TB710FU_GPP_Bridge.apk" >/dev/null 2>&1; then
-            ui_print "  Bridge APK v1.1.0 installed OK!"
-            pm grant "$PKG" android.permission.WRITE_SECURE_SETTINGS >/dev/null 2>&1 || true
-        else
-            ui_print "  [Warn] APK install deferred; service.sh will retry on boot."
-        fi
-    fi
+    _cur_path=$(pm path "$PKG" 2>/dev/null | head -n 1 | sed 's/^package://')
+    case "$_cur_path" in
+        /data/app/*)
+            ui_print "- Cleaning legacy /data/app bridge package (migrating to zero-popup /product/app)..."
+            pm uninstall "$PKG" >/dev/null 2>&1 || true
+            sleep 1
+            ;;
+    esac
 
     ui_print "- Auto-enabling LSPosed module & syncing scope (GameAssistant + Video apps, 0 games)..."
     _res=$("$MODPATH/tb710_sync_lsp_scope.sh" "$MODPATH" 2>&1 || true)
     if [ -n "$_res" ]; then
         ui_print "  LSPosed sync: $_res"
     else
-        ui_print "  [Info] LSPosed scope will finish syncing on next boot."
+        ui_print "  [Info] LSPosed scope will auto-sync at early boot (post-fs-data)."
     fi
 fi
 
 ui_print "----------------------------------------------"
-ui_print " [完成] 请重启平板激活 v1.1.0 全部功能："
-ui_print " 1) 游戏内点击/长按荣耀游戏管家 HDR 图标（或长按超帧/画质）"
-ui_print "    直接弹出暗黑磨砂三级热切浮窗（HDR/倍率/SGSR 1秒热切）"
-ui_print " 2) 视频 VPP AIS 2x + FRC 已自动启用并勾选视频作用域"
-ui_print " 3) KSU WebUI 新增视频 VPP 独立控制与实时解码命中日志"
+ui_print " [完成] 请重启平板激活 v1.1.1 全部功能："
+ui_print " 1) 荣耀游戏管家原版「福利」页已替换为原生「帧画」页"
+ui_print "    位于「性能」与「工具」之间，不遮挡右侧 72% 画面！"
+ui_print "    支持超帧/分辨率/SGSR + 6 档 HDR + 6 滑块 + 50/50 分屏"
+ui_print " 2) 桥接 APK 已切换纯内存系统级挂载，彻底告别安装弹窗"
+ui_print " 3) 视频 VPP AIS 2x + FRC 已自动启用并勾选视频作用域"
 ui_print "----------------------------------------------"

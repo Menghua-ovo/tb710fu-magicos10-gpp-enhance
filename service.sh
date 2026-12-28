@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# TB710FU MagicOS 10 GPP + SGSR + HDR + VPP Enhance (v1.1.0) - service.sh
+# TB710FU MagicOS 10 GPP + SGSR + HDR + VPP Enhance (v1.1.1) - service.sh
 # 首行 cd / 避免持有 /data 目录句柄影响关机卸载
 cd /
 
@@ -20,21 +20,7 @@ if [ "$(getprop ro.tb710.gpp.active)" != "1" ]; then
     exit 0
 fi
 
-# 1. 静默兜底安装/升级桥接 APK（versionCode < 110 自动覆盖）并授磁贴权限
-_need_install=0
-if ! pm path "$PKG" >/dev/null 2>&1; then
-    _need_install=1
-else
-    _vc=$(dumpsys package "$PKG" 2>/dev/null | grep -m 1 "versionCode=" | sed 's/.*versionCode=\([0-9]*\).*/\1/')
-    [ -z "$_vc" ] && _vc=0
-    [ "$_vc" -lt 110 ] 2>/dev/null && _need_install=1
-fi
-
-if [ "$_need_install" = "1" ] && [ -f "$MODDIR/TB710FU_GPP_Bridge.apk" ]; then
-    pm install -r -g "$MODDIR/TB710FU_GPP_Bridge.apk" >/dev/null 2>&1 \
-        || pm install -r "$MODDIR/TB710FU_GPP_Bridge.apk" >/dev/null 2>&1 || true
-    sleep 1
-fi
+# 1. 为 Systemless 挂载的桥接 APK (/product/app/TB710GPPBridge) 授予磁贴权限（零 pm install、零弹窗）
 pm grant "$PKG" android.permission.WRITE_SECURE_SETTINGS >/dev/null 2>&1 || true
 
 # 2. 确保 LSPosed 模块启用并锁定精确作用域（GameAssistant + 视频应用，0 游戏）

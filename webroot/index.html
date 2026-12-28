@@ -253,7 +253,7 @@
           <svg class="ic" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r="0.9"/><circle cx="18" cy="13" r="0.9"/></svg>
         </div>
         <div class="brand-text">
-          <div class="brand-title">TB710FU 高通原生超分插帧与 HDR/VPP 增强 v1.1.0</div>
+          <div class="brand-title">TB710FU 高通原生超分插帧与 HDR/VPP 增强 v1.1.1</div>
           <div class="brand-sub">MagicOS 10 · SGSR v1 + 游戏 HDR + HTP G-FRC + 视频 VPP AIS/FRC</div>
         </div>
       </div>
@@ -306,9 +306,9 @@
 
     <!-- ================= TAB 1: 游戏超分、插帧与 HDR ================= -->
     <section class="tab-panel active" id="tab-global">
-      <!-- 游戏内热切浮窗提示 -->
+      <!-- 游戏内原生帧画页提示 -->
       <div class="notice">
-        <strong>游戏内快捷热切已上线</strong>：进游戏拉出荣耀游戏管家侧边栏，<strong>点击或长按 HDR 图标</strong>（或<strong>长按超帧 / 画质增强图标</strong>），即可直接在游戏悬浮层弹出暗黑磨砂 3 合 1 热切面板，1 秒无感秒切 <strong>HDR 风格 / 插帧倍率 / SGSR 锐化</strong>（零游戏注入）。
+        <strong>游戏管家原生「帧画」独立页已就绪</strong>：已移除原版「福利」页，在「性能」与「工具」之间原生嵌入 <strong>「帧画」</strong> 页（无居中弹窗遮挡，右侧 72% 游戏画面完全无遮挡无压暗）。支持 0.35 秒实机热切 <strong>超帧倍率 / SGSR 锐化 / 6 档 HDR 视效 + 6 滑块精调 + 全局 50/50 左右分屏对比</strong>（零游戏注入）。
       </div>
 
       <!-- 全游戏感知 HDR 引擎 -->
@@ -316,25 +316,26 @@
         <div class="card-head">
           <div class="card-title">
             <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
-            <span>全游戏单 Pass 感知 HDR 引擎（全局默认 · 1 秒热切）</span>
+            <span>全游戏单 Pass 感知 HDR 与视效引擎（全局默认 · 实时热切）</span>
           </div>
-          <span class="pill pill-muted" id="hdrModePill">关闭</span>
+          <span class="pill pill-muted" id="hdrModePill">默认原画</span>
         </div>
         <div class="card-body">
           <div class="field-block">
             <div class="field-label">
-              <span>默认 HDR 色调映射预设（与 SGSR 同 Pass 融合，零额外显存）</span>
-              <span>支持仅开 HDR 独立运行</span>
+              <span>默认游戏视效 / HDR 预设（与 SGSR 同 Pass 融合，零额外显存）</span>
+              <span>游戏内「帧画」页可随时 6 滑块精调</span>
             </div>
-            <div class="seg seg-grid-5" id="segHdr">
-              <button class="seg-btn" type="button" data-val="0">关闭</button>
+            <div class="seg seg-grid-3" id="segHdr">
+              <button class="seg-btn" type="button" data-val="0">默认原画</button>
               <button class="seg-btn" type="button" data-val="1">自然 HDR</button>
-              <button class="seg-btn" type="button" data-val="2">炫彩 HDR</button>
-              <button class="seg-btn" type="button" data-val="3">影院对比</button>
-              <button class="seg-btn" type="button" data-val="4">分屏 A/B</button>
+              <button class="seg-btn" type="button" data-val="2">鲜艳通透</button>
+              <button class="seg-btn" type="button" data-val="3">暗区夜视 FPS</button>
+              <button class="seg-btn" type="button" data-val="4">电影青橙 HDR</button>
+              <button class="seg-btn" type="button" data-val="5">暖纸护眼</button>
             </div>
             <div class="notice" id="hdrDescBox">
-              <strong>关闭（SDR 原画）</strong>：不介入色彩色调映射；也可在游戏内随时点击荣耀侧边栏 HDR 图标独立开启并切换风格。
+              <strong>默认原画（SDR 旁路）</strong>：不介入色彩色调映射；进游戏后在侧边栏「帧画」页可随时切换 6 档视效并开启 50/50 分屏对比。
             </div>
           </div>
         </div>
@@ -431,9 +432,9 @@
               <div class="preset-actions"><button type="button" class="btn preset-btn" data-mult="2" data-base="60" data-res="2240x1400" data-sgsr="2" data-hdr="0">套用省电 120 帧</button></div>
             </div>
             <div class="preset-item">
-              <div class="preset-name"><span>3.2K 点对点超清 HDR</span><span class="pill pill-muted">拍照/大世界</span></div>
-              <div class="preset-meta">3200×2000 1:1 点对点 + SGSR 锐利 + 1× + 炫彩 HDR。观光大世界与截图利器。</div>
-              <div class="preset-actions"><button type="button" class="btn preset-btn" data-mult="1" data-base="60" data-res="3200x2000" data-sgsr="2" data-hdr="2">套用 3.2K 炫彩 HDR</button></div>
+              <div class="preset-name"><span>3.2K 点对点超清通透</span><span class="pill pill-muted">拍照/大世界</span></div>
+              <div class="preset-meta">3200×2000 1:1 点对点 + SGSR 锐利 + 1× + 鲜艳通透。观光大世界与截图利器。</div>
+              <div class="preset-actions"><button type="button" class="btn preset-btn" data-mult="1" data-base="60" data-res="3200x2000" data-sgsr="2" data-hdr="2">套用 3.2K 鲜艳通透</button></div>
             </div>
           </div>
         </div>
@@ -720,13 +721,15 @@
     "3200x2000": "<strong>3200×2000（3.2K 点对点）</strong>：超过 8.33ms 120fps 预算，建议配合 <strong>1×</strong> 或 <strong>30→60</strong> 拍照观光。"
   };
 
-  const HDR_LABELS = { "0": "关闭", "1": "自然 HDR", "2": "炫彩 HDR", "3": "影院对比", "4": "分屏 A/B" };
+  const HDR_LABELS = { "0": "默认原画", "1": "自然 HDR", "2": "鲜艳通透", "3": "暗区夜视 FPS", "4": "电影青橙 HDR", "5": "暖纸护眼", "6": "自定义微调" };
   const HDR_DESC = {
-    "0": "<strong>关闭（SDR 原画）</strong>：零额外采样开销；进游戏后仍可点击侧边栏 HDR 图标单独开启并热切风格。",
-    "1": "<strong>自然 HDR（Balanced · 推荐）</strong>：温和暗部提亮 + 无光晕局部微对比 + 柔和高光滚降 + 肤色保护，久看不刺眼。",
-    "2": "<strong>炫彩 HDR（Vivid）</strong>：通透高光动态拉伸 + 广色域感 Vibrance 增强，开放世界与二次元场景立体感拉满。",
-    "3": "<strong>影院对比（Cinema）</strong>：深邃暗场 + 强 Filmic 胶片级明暗反差，适合暗黑地牢与剧情过场。",
-    "4": "<strong>左右分屏 A/B 对比</strong>：左半 SDR 原画、右半炫彩 HDR（琥珀色中线分隔），实机一眼验真效果。"
+    "0": "<strong>默认原画（SDR 旁路）</strong>：零额外采样开销；进游戏后可在「帧画」页随时切换视效与 50/50 分屏对比。",
+    "1": "<strong>自然 HDR（推荐）</strong>：BT.2408 高光柔化 + 温和暗部细节 + 肤色保护鲜艳度（20/14/12/0/18/20），久看不刺眼。",
+    "2": "<strong>鲜艳通透（Vivid Clear）</strong>：高饱和广色域感 + 强局部清晰度（32/12/14/0/10/35），二次元与大世界通透拉满。",
+    "3": "<strong>暗区夜视 FPS</strong>：大幅暗部提亮 + 高局部微对比（12/58/18/0/25/45），搜点与暗角敌人清晰可见。",
+    "4": "<strong>电影青橙 HDR</strong>：青橙分离色调 + 深邃电影对比度（24/6/20/-18/15/18），过场与夜景氛围感拉满。",
+    "5": "<strong>暖纸护眼</strong>：柔和暖色温 + 强高光柔化 + 降对比（-4/6/-6/28/40/0），夜间长时间游玩护眼防眩光。",
+    "6": "<strong>自定义微调</strong>：由游戏内「帧画」页 6 滑块实时驱动。"
   };
   const SGSR_LABELS = { "0": "关闭", "1": "均衡", "2": "锐利", "3": "分屏 A/B" };
 
@@ -995,7 +998,7 @@
       addSel("独立倍率", "mult", [["0", "继承全局"], ["1", "1×"], ["2", "2×"], ["3", "3×"], ["4", "4×"]]);
       addSel("独立分辨率", "res", [["0", "继承全局"], ["native", "原生 1:1"], ["2240x1400", "2240×1400"], ["2560x1600", "2560×1600"], ["3200x2000", "3200×2000"]]);
       addSel("独立 SGSR", "sgsr", [["-1", "继承全局"], ["0", "关闭"], ["1", "均衡 (1.6)"], ["2", "锐利 (2.4)"], ["3", "分屏 A/B"]]);
-      addSel("独立 HDR", "hdr", [["-1", "继承全局"], ["0", "关闭"], ["1", "自然 HDR"], ["2", "炫彩 HDR"], ["3", "影院对比"], ["4", "分屏 A/B"]]);
+      addSel("独立 HDR", "hdr", [["-1", "继承全局"], ["0", "默认原画"], ["1", "自然 HDR"], ["2", "鲜艳通透"], ["3", "暗区夜视 FPS"], ["4", "电影青橙 HDR"], ["5", "暖纸护眼"]]);
 
       card.appendChild(head); card.appendChild(grid); root.appendChild(card);
     });
@@ -1042,7 +1045,7 @@
       "echo HVX_T=$(cat /sys/class/thermal/thermal_zone30/temp 2>/dev/null || echo 0)",
       'echo "MOUNT_LOG=$(tr "\\n" " " < /mnt/tb710_gpp/status.log 2>/dev/null)"',
       "echo APP_CNT=$(wc -l < /mnt/tb710_gpp/gpp_app_list 2>/dev/null || echo 0)",
-      'echo "LIVE_PROPS=en=$(getprop vendor.gpp.frc.enable) fac=$(getprop vendor.gpp.frc.interp.factor) res=$(getprop vendor.gpp.maxw)x$(getprop vendor.gpp.maxh) sgsr=$(getprop vendor.gpp.sgsr.enable) hdr=$(getprop vendor.gpp.hdr.enable) dyn=$(getprop vendor.gpp.dynamic.settings.enable)"',
+      'echo "LIVE_PROPS=en=$(getprop vendor.gpp.frc.enable) fac=$(getprop vendor.gpp.frc.interp.factor) res=$(getprop vendor.gpp.maxw)x$(getprop vendor.gpp.maxh) sgsr=$(getprop vendor.gpp.sgsr.enable) hdr=$(getprop vendor.gpp.hdr.enable) hdrp=$(getprop vendor.gpp.hdr.params) dyn=$(getprop vendor.gpp.dynamic.settings.enable)"',
       "echo VPP_AIS=$(settings get global tb710_vpp_ais_enable 2>/dev/null || echo 1)",
       "echo VPP_FRC=$(settings get global tb710_vpp_frc_enable 2>/dev/null || echo 1)",
       "echo VPP_INTERP=$(settings get global tb710_vpp_frc_interp 2>/dev/null || echo 2X)",
@@ -1119,7 +1122,7 @@
     const tw = Number(gmap.target_w || 2560), th = Number(gmap.target_h || 1600);
     state.res = (tw === 0 || th === 0) ? "native" : (RES_DESC[`${tw}x${th}`] ? `${tw}x${th}` : "2560x1600");
     state.sgsr = ["0", "1", "2", "3"].includes(gmap.sgsr_mode) ? gmap.sgsr_mode : "2";
-    state.hdr = ["0", "1", "2", "3", "4"].includes(gmap.hdr_mode) ? gmap.hdr_mode : "0";
+    state.hdr = ["0", "1", "2", "3", "4", "5", "6"].includes(gmap.hdr_mode) ? gmap.hdr_mode : "0";
     updateGlobalUI();
 
     // Parse VPP settings
@@ -1151,7 +1154,7 @@
           mult: ["0", "1", "2", "3", "4"].includes(parts[3]) ? parts[3] : "0",
           res: ["0", "native", "2240x1400", "2560x1600", "3200x2000"].includes(parts[4]) ? parts[4] : "0",
           sgsr: ["-1", "0", "1", "2", "3"].includes(parts[5]) ? parts[5] : "-1",
-          hdr: ["-1", "0", "1", "2", "3", "4"].includes(parts[6]) ? parts[6] : "-1"
+          hdr: ["-1", "0", "1", "2", "3", "4", "5", "6"].includes(parts[6]) ? parts[6] : "-1"
         });
       }
     });

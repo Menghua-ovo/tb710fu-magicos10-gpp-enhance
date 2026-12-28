@@ -1,8 +1,9 @@
 #!/system/bin/sh
-# TB710FU MagicOS 10 GPP + SGSR + Perceptual Game HDR Safe Sync Guard (v1.1.0)
+# TB710FU MagicOS 10 GPP + SGSR + Studio Game Visual/HDR Safe Sync Guard (v1.1.1)
 # - External user-facing multiplier: 1=1x(OFF), 2=2x, 3=3x, 4=4x
 # - Internal Qualcomm enum mapping:  0=1x(OFF), 1=2x, 2=3x, 3=4x
-# - Supports 1-second hot-switch for G-FRC (1x/2x/3x/4x), SGSR sharpness (0..4), AND Game HDR (0..4)!
+# - Supports 0.35s fast hot-switch for G-FRC, SGSR sharpness (0..4), HDR presets (0..6),
+#   and 6-slider + 50/50 split-screen overrides (vendor.gpp.hdr.params)!
 # - Supports standalone HDR (even when FRC=0 and SR=0) via lightweight 1x+native+SGSR=0 passthrough!
 # - Always locks debug.vpp.frc.game.ext.mbi=0 & vendor.gpp.frc.upscale.ratio=0
 
@@ -52,7 +53,7 @@ get_per_app_line() {
 }
 
 # Resolve effective settings for a given pkg:
-# Outputs: EFF_FRC EFF_SR EFF_MULT EFF_W EFF_H EFF_SGSR EFF_HDR
+# Outputs: EFF_FRC EFF_SR EFF_MULT EFF_W EFF_H EFF_SGSR EFF_HDR EFF_HDR_PARAMS
 resolve_pkg_settings() {
     _pkg="$1"
     _gw=$(get_kv "$GLOBAL_CONF" "target_w" "2560")
@@ -68,6 +69,7 @@ resolve_pkg_settings() {
     EFF_H="$_gh"
     EFF_SGSR="$_gsgsr"
     EFF_HDR="$_ghdr"
+    EFF_HDR_PARAMS=""
 
     # Layer 1: per_app.conf overrides (WebUI exact per-game tuning)
     _line=$(get_per_app_line "$_pkg" || true)
@@ -93,11 +95,11 @@ resolve_pkg_settings() {
             0|1|2|3|4) EFF_SGSR="$_p_sgsr" ;;
         esac
         case "$_p_hdr" in
-            0|1|2|3|4) EFF_HDR="$_p_hdr" ;;
+            0|1|2|3|4|5|6) EFF_HDR="$_p_hdr" ;;
         esac
     fi
 
-    # Layer 2: Honor GameAssistant sidebar & in-game 3-Tab Overlay Panel (highest live priority)
+    # Layer 2: Honor GameAssistant native "帧画" tab & sidebar switches (highest live priority)
     if [ -f "$BRIDGE_CONF" ]; then
         _b_frc=$(get_kv "$BRIDGE_CONF" "frc.$_pkg" "")
         _b_sr=$(get_kv "$BRIDGE_CONF" "sr.$_pkg" "")
@@ -105,6 +107,7 @@ resolve_pkg_settings() {
         _b_sgsr=$(get_kv "$BRIDGE_CONF" "sgsr.$_pkg" "")
         _b_res=$(get_kv "$BRIDGE_CONF" "res.$_pkg" "")
         _b_hdr=$(get_kv "$BRIDGE_CONF" "hdr.$_pkg" "")
+        _b_hdrp=$(get_kv "$BRIDGE_CONF" "hdr_params.$_pkg" "")
 
         [ "$_b_frc" = "0" ] || [ "$_b_frc" = "1" ] && EFF_FRC="$_b_frc"
         [ "$_b_sr" = "0" ] || [ "$_b_sr" = "1" ] && EFF_SR="$_b_sr"
@@ -121,8 +124,11 @@ resolve_pkg_settings() {
             3200x2000) EFF_W="3200"; EFF_H="2000" ;;
         esac
         case "$_b_hdr" in
-            0|1|2|3|4) EFF_HDR="$_b_hdr" ;;
+            0|1|2|3|4|5|6) EFF_HDR="$_b_hdr" ;;
         esac
+        if [ -n "$_b_hdrp" ]; then
+            echo "$_b_hdrp" | grep -qE '^-?[0-9]+,[0-9]+,-?[0-9]+,-?[0-9]+,[0-9]+,[0-9]+,[01]$' && EFF_HDR_PARAMS="$_b_hdrp"
+        fi
     fi
 }
 
@@ -131,8 +137,8 @@ collect_all_tracked_pkgs() {
         [ -f "$APP_LIST" ] && cat "$APP_LIST" 2>/dev/null
         [ -f "$WL_FILE" ] && grep -v '^[[:space:]]*#' "$WL_FILE" 2>/dev/null
         [ -f "$PER_APP_CONF" ] && grep -v '^[[:space:]]*#' "$PER_APP_CONF" 2>/dev/null | cut -d'|' -f1
-        [ -f "$BRIDGE_CONF" ] && grep -E "^(frc|sr|hdr|mult|sgsr|res)\." "$BRIDGE_CONF" 2>/dev/null \
-            | sed 's/^[a-z]*\.//; s/=.*//'
+        [ -f "$BRIDGE_CONF" ] && grep -E "^(frc|sr|hdr|hdr_params|mult|sgsr|res)\." "$BRIDGE_CONF" 2>/dev/null \
+            | sed 's/^[a-z_]*\.//; s/=.*//'
     } | tr -d '\r' | grep -E '^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$' | sort -u
 }
 
@@ -154,7 +160,7 @@ calc_struct_sig() {
         echo "---2---"
         cat "$WL_FILE" 2>/dev/null
         echo "---3---"
-        grep -E "^(frc|sr|hdr|mult|sgsr|res)\.|^last_pkg=" "$BRIDGE_CONF" 2>/dev/null | sort
+        grep -E "^(frc|sr|hdr|hdr_params|mult|sgsr|res)\.|^last_pkg=" "$BRIDGE_CONF" 2>/dev/null | sort
     } | md5sum | cut -d' ' -f1
 }
 
@@ -162,7 +168,7 @@ apply_live_hot_switches() {
     _rpkg="$1"
     resolve_pkg_settings "$_rpkg"
 
-    # (a) Hot-switch SGSR sharpness (next 30 frames)
+    # (a) Hot-switch SGSR sharpness (next 15 frames)
     if [ "$EFF_SR" = "1" ]; then
         _want_sgsr="$EFF_SGSR"
     else
@@ -173,12 +179,18 @@ apply_live_hot_switches() {
         log "Hot-switched SGSR -> $_want_sgsr for running $_rpkg"
     fi
 
-    # (b) Hot-switch Perceptual Game HDR (next 30 frames, ZERO restart!)
+    # (b) Hot-switch Studio Game Visual/HDR preset & 6-slider params (next 15 frames, ZERO restart!)
     _want_hdr="$EFF_HDR"
     [ -z "$_want_hdr" ] && _want_hdr="0"
     if [ "$(getprop vendor.gpp.hdr.enable)" != "$_want_hdr" ]; then
         setprop vendor.gpp.hdr.enable "$_want_hdr"
         log "Hot-switched HDR -> $_want_hdr for running $_rpkg"
+    fi
+
+    _want_hdrp="$EFF_HDR_PARAMS"
+    if [ "$(getprop vendor.gpp.hdr.params)" != "$_want_hdrp" ]; then
+        setprop vendor.gpp.hdr.params "$_want_hdrp"
+        log "Hot-switched HDR params -> ${_want_hdrp:-<preset>} for running $_rpkg"
     fi
 
     # (c) Hot-switch G-FRC interp.factor via dynamic.settings (next 10 frames, ZERO restart!)
@@ -203,10 +215,10 @@ LAST_RUN_PKG=""
 PENDING=1
 IDLE_STREAK=0
 
-log "Guard v1.1.0 started (pid=$$)"
+log "Guard v1.1.1 started (pid=$$)"
 
 while true; do
-    sleep 1
+    sleep 0.35
 
     RAW_SIG=$(md5sum "$GLOBAL_CONF" "$PER_APP_CONF" "$WL_FILE" "$BRIDGE_CONF" 2>/dev/null | tr '\n' ' ')
     RUN_PKG=$(find_running_tracked_game || true)
@@ -233,7 +245,7 @@ while true; do
         fi
 
         IDLE_STREAK=$((IDLE_STREAK + 1))
-        if [ "$IDLE_STREAK" -lt 2 ]; then
+        if [ "$IDLE_STREAK" -lt 5 ]; then
             continue
         fi
 
@@ -282,6 +294,7 @@ while true; do
             setprop vendor.gpp.create_frc_extension 0
             setprop vendor.gpp.sgsr.enable 0
             setprop vendor.gpp.hdr.enable 0
+            setprop vendor.gpp.hdr.params ""
             log "Applied SAFE-IDLE (0 active games), gppservice stopped"
         else
             setprop vendor.gpp.usecase 0
@@ -301,6 +314,7 @@ while true; do
             fi
 
             setprop vendor.gpp.hdr.enable "${EFF_HDR:-0}"
+            setprop vendor.gpp.hdr.params "${EFF_HDR_PARAMS:-}"
 
             if [ "$EFF_FRC" = "1" ]; then
                 QCOM_FAC=$(mult_to_qcom_factor "$EFF_MULT")
@@ -320,7 +334,7 @@ while true; do
                 RTAG="hot-props"
             fi
 
-            log "Applied ACTIVE (${ACTIVE_CNT} games, ${RTAG}, res=${EFF_W}x${EFF_H}, display=${EFF_DISP}, qfac=${QCOM_FAC}, sgsr=${EFF_SGSR}, hdr=${EFF_HDR:-0}, maxfps=${MFPS})"
+            log "Applied ACTIVE (${ACTIVE_CNT} games, ${RTAG}, res=${EFF_W}x${EFF_H}, display=${EFF_DISP}, qfac=${QCOM_FAC}, sgsr=${EFF_SGSR}, hdr=${EFF_HDR:-0}, hdrp=${EFF_HDR_PARAMS:-preset}, maxfps=${MFPS})"
         fi
 
         APPLIED_STRUCT_SIG=$(calc_struct_sig)

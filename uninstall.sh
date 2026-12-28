@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# TB710FU MagicOS 10 GPP + SGSR + HDR + VPP Enhance (v1.1.0) - uninstall.sh
+# TB710FU MagicOS 10 GPP + SGSR + HDR + VPP Enhance (v1.1.1) - uninstall.sh
 # 纯净零残留卸载：绝不触碰主线模块 tb710_magicos10_aio 及任何系统分区文件。
 
 PKG=com.tb710.gppbridge
@@ -18,6 +18,7 @@ setprop vendor.gpp.frc.enable 0x11 2>/dev/null || true
 setprop vendor.gpp.create_frc_extension 0 2>/dev/null || true
 setprop vendor.gpp.sgsr.enable 0 2>/dev/null || true
 setprop vendor.gpp.hdr.enable 0 2>/dev/null || true
+setprop vendor.gpp.hdr.params "" 2>/dev/null || true
 setprop vendor.gpp.maxw 0 2>/dev/null || true
 setprop vendor.gpp.maxh 0 2>/dev/null || true
 setprop vendor.gpp.dynamic.settings.enable 0 2>/dev/null || true

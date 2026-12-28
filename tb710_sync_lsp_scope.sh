@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# TB710FU MagicOS 10 LSPosed Auto-Enable & Scope Sync Helper (v1.1.0)
+# TB710FU MagicOS 10 LSPosed Auto-Enable & Scope Sync Helper (v1.1.1)
 # Uses bin/tb710_lsp_scope (linked to system /system/lib64/libsqlite.so) so zero external sqlite3 needed.
 # Strict guarantee: NEVER puts any game package into LSPosed scope!
 
@@ -45,7 +45,10 @@ com.xingin.xhs"
 [ -f "$DB" ] || exit 0
 
 APK_PATH=""
-if [ "$(getprop sys.boot_completed)" = "1" ]; then
+if [ -f "$MODDIR/system/product/app/TB710GPPBridge/TB710GPPBridge.apk" ] \
+    || [ -f /product/app/TB710GPPBridge/TB710GPPBridge.apk ]; then
+    APK_PATH="/product/app/TB710GPPBridge/TB710GPPBridge.apk"
+elif [ "$(getprop sys.boot_completed)" = "1" ]; then
     APK_PATH=$(pm path "$PKG" 2>/dev/null | head -n 1 | sed 's/^package://')
 fi
 if [ -z "$APK_PATH" ]; then
