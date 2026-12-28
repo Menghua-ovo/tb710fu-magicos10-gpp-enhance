@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>TB710FU 高通原生游戏超分插帧增强</title>
+<title>TB710FU 高通原生超分插帧与 HDR/VPP 增强</title>
 <style>
   :root {
     --bg: #F5F5F7;
@@ -77,14 +77,8 @@
     display: flex; align-items: center; justify-content: center;
   }
   .brand-text { min-width: 0; }
-  .brand-title {
-    font-size: 15px; font-weight: 600; letter-spacing: -0.01em;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .brand-sub {
-    font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
+  .brand-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .btn {
     border: 1px solid var(--btn-border); background: var(--btn-bg); color: var(--text);
@@ -100,79 +94,50 @@
   .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
   .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
 
-  .container {
-    max-width: 920px; margin: 0 auto; padding: 14px 16px 56px;
-    display: flex; flex-direction: column; gap: 14px;
-  }
+  .container { max-width: 920px; margin: 0 auto; padding: 14px 16px 56px; display: flex; flex-direction: column; gap: 14px; }
 
   .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
   @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .kpi {
     background: var(--card); border: 1px solid var(--card-border); box-shadow: var(--card-shadow);
-    border-radius: 14px; padding: 12px 14px; min-width: 0;
-    display: flex; flex-direction: column; gap: 4px;
+    border-radius: 14px; padding: 12px 14px; min-width: 0; display: flex; flex-direction: column; gap: 4px;
   }
-  .kpi-label {
-    font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .kpi-val {
-    font-size: 17px; font-weight: 600; letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .kpi-sub {
-    font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
+  .kpi-label { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpi-val { font-size: 16.5px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpi-sub { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
   .dot-green { background: var(--green); box-shadow: 0 0 0 3px rgba(48, 209, 88, 0.16); }
   .dot-amber { background: var(--amber); box-shadow: 0 0 0 3px rgba(255, 159, 10, 0.16); }
   .dot-red { background: var(--red); box-shadow: 0 0 0 3px rgba(255, 69, 58, 0.16); }
 
-  .seg {
-    display: inline-flex; flex-wrap: wrap; padding: 4px; gap: 4px;
-    border-radius: 12px; background: var(--seg-bg); max-width: 100%;
-  }
+  .seg { display: inline-flex; flex-wrap: wrap; padding: 4px; gap: 4px; border-radius: 12px; background: var(--seg-bg); max-width: 100%; }
   .seg-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .seg-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
   .seg-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
-  @media (max-width: 480px) {
+  .seg-grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; }
+  @media (max-width: 520px) {
     .seg-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .seg-grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   .seg-btn {
     border: none; background: transparent; color: var(--muted);
-    padding: 7px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 500;
-    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 7px 8px; border-radius: 8px; font-size: 12.2px; font-weight: 500;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
     transition: all 0.2s var(--ease); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .seg-btn.active {
-    background: var(--seg-active); color: var(--text);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  }
+  .seg-btn.active { background: var(--seg-active); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
   .seg-btn:active { transform: scale(0.98); }
 
   .tab-panel { display: none; flex-direction: column; gap: 14px; min-width: 0; }
   .tab-panel.active { display: flex; }
 
-  .card {
-    background: var(--card); border: 1px solid var(--card-border); box-shadow: var(--card-shadow);
-    border-radius: 16px; overflow: hidden; min-width: 0;
-  }
-  .card-head {
-    padding: 13px 16px; border-bottom: 1px solid var(--divider);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-  }
-  .card-title {
-    font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; min-width: 0;
-  }
+  .card { background: var(--card); border: 1px solid var(--card-border); box-shadow: var(--card-shadow); border-radius: 16px; overflow: hidden; min-width: 0; }
+  .card-head { padding: 13px 16px; border-bottom: 1px solid var(--divider); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .card-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; min-width: 0; }
   .card-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
-  .row {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 10px 0; border-bottom: 1px solid var(--divider); min-width: 0;
-  }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--divider); min-width: 0; }
   .row:first-child { padding-top: 2px; }
   .row:last-child { border-bottom: none; padding-bottom: 2px; }
   .row-info { min-width: 0; flex: 1; }
@@ -181,33 +146,22 @@
 
   .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
   .switch input { opacity: 0; width: 0; height: 0; }
-  .slider {
-    position: absolute; cursor: pointer; inset: 0; border-radius: 26px;
-    background: var(--seg-bg); transition: 0.22s var(--ease);
-  }
+  .slider { position: absolute; cursor: pointer; inset: 0; border-radius: 26px; background: var(--seg-bg); transition: 0.22s var(--ease); }
   .slider::before {
     content: ""; position: absolute; height: 20px; width: 20px; left: 3px; top: 3px;
-    border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
-    transition: 0.22s var(--ease);
+    border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22); transition: 0.22s var(--ease);
   }
   .switch input:checked + .slider { background: var(--accent); }
   .switch input:checked + .slider::before { transform: translateX(20px); }
 
   .field-block { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
-  .field-label {
-    font-size: 12px; font-weight: 500; color: var(--muted);
-    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-  }
+  .field-label { font-size: 12px; font-weight: 500; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .card-desc { font-size: 12.5px; color: var(--muted); line-height: 1.55; margin: 0; overflow-wrap: break-word; }
-  .card-desc code {
-    font-size: 11.5px; padding: 1px 5px; border-radius: 5px;
-    background: var(--surface-subtle); color: var(--text); word-break: break-all;
-  }
+  .card-desc code, .notice code { font-size: 11.5px; padding: 1px 5px; border-radius: 5px; background: var(--surface-subtle); color: var(--text); word-break: break-all; }
 
   .calc-banner {
     padding: 12px 14px; border-radius: 12px; border: 1px solid var(--card-border);
-    background: var(--input-bg); display: flex; align-items: center; justify-content: space-between;
-    gap: 12px; flex-wrap: wrap;
+    background: var(--input-bg); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   }
   .calc-formula { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .calc-hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
@@ -216,46 +170,48 @@
 
   .preset-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   @media (max-width: 720px) { .preset-list { grid-template-columns: minmax(0, 1fr); } }
-  .preset-item {
-    border: 1px solid var(--card-border); border-radius: 12px; padding: 12px;
-    background: var(--input-bg); display: flex; flex-direction: column; gap: 6px; min-width: 0;
-  }
+  .preset-item { border: 1px solid var(--card-border); border-radius: 12px; padding: 12px; background: var(--input-bg); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .preset-name { font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .preset-meta { font-size: 12px; color: var(--muted); line-height: 1.5; overflow-wrap: break-word; }
+  .preset-meta { font-size: 12px; color: var(--muted); line-height: 1.5; }
   .preset-actions { margin-top: auto; padding-top: 6px; }
+
+  .app-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 560px) { .app-grid { grid-template-columns: minmax(0, 1fr); } }
+  .app-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 11px; border: 1px solid var(--card-border); background: var(--input-bg); min-width: 0; }
+  .app-meta { min-width: 0; flex: 1; }
+  .app-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app-pkg { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .add-bar { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
   .text-input, .select {
     flex: 1 1 180px; min-width: 0; max-width: 100%; height: 34px; padding: 0 11px; border-radius: 9px;
-    border: 1px solid var(--btn-border); background: var(--input-bg); color: var(--text);
-    font-size: 12.5px; outline: none;
+    border: 1px solid var(--btn-border); background: var(--input-bg); color: var(--text); font-size: 12.5px; outline: none;
   }
   .text-input:focus, .select:focus { border-color: var(--accent); }
 
   textarea.wl {
-    width: 100%; min-height: 150px; padding: 10px 12px; border-radius: 10px;
+    width: 100%; min-height: 145px; padding: 10px 12px; border-radius: 10px;
     border: 1px solid var(--btn-border); background: var(--input-bg); color: var(--text);
     font-size: 12px; line-height: 1.55; resize: vertical; outline: none;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
-  textarea.wl:focus { border-color: var(--accent); }
 
   .per-app-list { display: flex; flex-direction: column; gap: 10px; }
-  .per-app-card {
-    border: 1px solid var(--card-border); border-radius: 12px; padding: 12px;
-    background: var(--input-bg); display: flex; flex-direction: column; gap: 10px;
-  }
+  .per-app-card { border: 1px solid var(--card-border); border-radius: 12px; padding: 12px; background: var(--input-bg); display: flex; flex-direction: column; gap: 10px; }
   .per-app-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .per-app-title { font-size: 13px; font-weight: 600; }
-  .per-app-pkg { font-size: 11px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .per-app-pkg { font-size: 11px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
   .per-app-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   @media (max-width: 600px) { .per-app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .mini-ctrl { display: flex; flex-direction: column; gap: 4px; }
   .mini-ctrl label { font-size: 11px; color: var(--muted); }
-  .mini-ctrl select {
-    height: 30px; padding: 0 8px; border-radius: 8px; font-size: 12px;
-    border: 1px solid var(--btn-border); background: var(--card); color: var(--text);
-  }
+  .mini-ctrl select { height: 30px; padding: 0 8px; border-radius: 8px; font-size: 12px; border: 1px solid var(--btn-border); background: var(--card); color: var(--text); }
+
+  .table-wrap { width: 100%; overflow-x: auto; scrollbar-width: none; }
+  table.log-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.log-tbl th, table.log-tbl td { text-align: left; padding: 9px 12px; white-space: nowrap; border-bottom: 1px solid var(--divider); }
+  table.log-tbl th { font-weight: 500; color: var(--muted); font-size: 11px; }
+  table.log-tbl tr:last-child td { border-bottom: none; }
 
   table.kv-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; table-layout: fixed; }
   table.kv-tbl td { padding: 8px 4px; border-bottom: 1px solid var(--divider); vertical-align: top; }
@@ -264,40 +220,28 @@
   .kv-v { width: 68%; overflow-wrap: break-word; word-break: break-word; font-variant-numeric: tabular-nums; }
 
   pre.log-box {
-    margin: 0; padding: 10px 12px; border-radius: 10px;
-    border: 1px solid var(--card-border); background: var(--input-bg);
+    margin: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--card-border); background: var(--input-bg);
     font-size: 11px; line-height: 1.5; max-height: 180px; overflow: auto;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    color: var(--muted); white-space: pre-wrap; word-break: break-all;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); white-space: pre-wrap; word-break: break-all;
   }
 
-  .pill {
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 500;
-    font-variant-numeric: tabular-nums; white-space: nowrap;
-  }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 500; white-space: nowrap; }
   .pill-ok { background: rgba(48, 209, 88, 0.14); color: var(--green); }
   .pill-warn { background: rgba(255, 159, 10, 0.14); color: var(--amber); }
   .pill-red { background: rgba(255, 69, 58, 0.14); color: var(--red); }
   .pill-muted { background: var(--seg-bg); color: var(--muted); }
 
-  .notice {
-    padding: 11px 13px; border-radius: 12px; border: 1px solid var(--card-border);
-    background: var(--input-bg); font-size: 12px; color: var(--muted); line-height: 1.55;
-    overflow-wrap: break-word;
-  }
+  .notice { padding: 11px 13px; border-radius: 12px; border: 1px solid var(--card-border); background: var(--input-bg); font-size: 12px; color: var(--muted); line-height: 1.55; overflow-wrap: break-word; }
   .empty-state { padding: 20px 12px; text-align: center; color: var(--muted); font-size: 12px; }
 
   .toast {
     position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(16px);
     background: var(--toast-bg); color: #FFFFFF; padding: 9px 16px; border-radius: 999px;
     font-size: 12.5px; font-weight: 500; opacity: 0; pointer-events: none; z-index: 60;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
-    transition: all 0.24s var(--ease); max-width: calc(100vw - 32px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24); transition: all 0.24s var(--ease); max-width: calc(100vw - 32px);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
   svg.ic { width: 15px; height: 15px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 </style>
 </head>
@@ -309,8 +253,8 @@
           <svg class="ic" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r="0.9"/><circle cx="18" cy="13" r="0.9"/></svg>
         </div>
         <div class="brand-text">
-          <div class="brand-title">TB710FU 高通原生超分插帧增强 v1.0</div>
-          <div class="brand-sub">MagicOS 10 · Adreno 750 SGSR v1 + Hexagon HTP v75 G-FRC 异构并发</div>
+          <div class="brand-title">TB710FU 高通原生超分插帧与 HDR/VPP 增强 v1.1.0</div>
+          <div class="brand-sub">MagicOS 10 · SGSR v1 + 游戏 HDR + HTP G-FRC + 视频 VPP AIS/FRC</div>
         </div>
       </div>
       <button class="btn" id="btnRefresh" type="button">
@@ -321,22 +265,22 @@
   </header>
 
   <main class="container">
-    <!-- 4 格实时 KPI 仪表盘 -->
+    <!-- 4 格实时 KPI -->
     <section class="kpi-grid">
       <div class="kpi">
-        <div class="kpi-label"><span class="dot dot-amber" id="dotEngine"></span><span>GPP + SGSR 管线</span></div>
+        <div class="kpi-label"><span class="dot dot-amber" id="dotEngine"></span><span>GPP + HDR 管线</span></div>
         <div class="kpi-val" id="valEngine">检测中</div>
         <div class="kpi-sub" id="subEngine">HTP v75 + Adreno 750</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label"><span class="dot dot-amber" id="dotFrc"></span><span>全局插帧目标</span></div>
+        <div class="kpi-label"><span class="dot dot-amber" id="dotFrc"></span><span>游戏画质与插帧</span></div>
         <div class="kpi-val" id="valFrc">--</div>
-        <div class="kpi-sub" id="subFrc">支持侧边栏 1 秒秒切</div>
+        <div class="kpi-sub" id="subFrc">游戏管家内 1 秒热切</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label"><span class="dot dot-amber" id="dotSr"></span><span>超分与锐化</span></div>
-        <div class="kpi-val" id="valSr">--</div>
-        <div class="kpi-sub" id="subSr">SGSR 1 秒热切</div>
+        <div class="kpi-label"><span class="dot dot-amber" id="dotVpp"></span><span>视频 VPP 引擎</span></div>
+        <div class="kpi-val" id="valVpp">检测中</div>
+        <div class="kpi-sub" id="subVpp">AIS 2× + CVP FRC</div>
       </div>
       <div class="kpi">
         <div class="kpi-label"><span class="dot dot-green" id="dotTemp"></span><span>机身 / HVX 温度</span></div>
@@ -345,19 +289,57 @@
       </div>
     </section>
 
-    <nav class="seg seg-grid-2" id="mainNav" aria-label="主功能区">
+    <nav class="seg seg-grid-3" id="mainNav" aria-label="主功能区">
       <button class="seg-btn active" type="button" data-tab="global">
         <svg class="ic" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        <span>全局画质与插帧</span>
+        <span>游戏超分与 HDR</span>
+      </button>
+      <button class="seg-btn" type="button" data-tab="video">
+        <svg class="ic" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        <span>视频 VPP 补帧</span>
       </button>
       <button class="seg-btn" type="button" data-tab="apps">
         <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-        <span>独立游戏与遥测</span>
+        <span>单游戏与遥测</span>
       </button>
     </nav>
 
-    <!-- ================= TAB 1: 全局画质与插帧 ================= -->
+    <!-- ================= TAB 1: 游戏超分、插帧与 HDR ================= -->
     <section class="tab-panel active" id="tab-global">
+      <!-- 游戏内热切浮窗提示 -->
+      <div class="notice">
+        <strong>游戏内快捷热切已上线</strong>：进游戏拉出荣耀游戏管家侧边栏，<strong>点击或长按 HDR 图标</strong>（或<strong>长按超帧 / 画质增强图标</strong>），即可直接在游戏悬浮层弹出暗黑磨砂 3 合 1 热切面板，1 秒无感秒切 <strong>HDR 风格 / 插帧倍率 / SGSR 锐化</strong>（零游戏注入）。
+      </div>
+
+      <!-- 全游戏感知 HDR 引擎 -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+            <span>全游戏单 Pass 感知 HDR 引擎（全局默认 · 1 秒热切）</span>
+          </div>
+          <span class="pill pill-muted" id="hdrModePill">关闭</span>
+        </div>
+        <div class="card-body">
+          <div class="field-block">
+            <div class="field-label">
+              <span>默认 HDR 色调映射预设（与 SGSR 同 Pass 融合，零额外显存）</span>
+              <span>支持仅开 HDR 独立运行</span>
+            </div>
+            <div class="seg seg-grid-5" id="segHdr">
+              <button class="seg-btn" type="button" data-val="0">关闭</button>
+              <button class="seg-btn" type="button" data-val="1">自然 HDR</button>
+              <button class="seg-btn" type="button" data-val="2">炫彩 HDR</button>
+              <button class="seg-btn" type="button" data-val="3">影院对比</button>
+              <button class="seg-btn" type="button" data-val="4">分屏 A/B</button>
+            </div>
+            <div class="notice" id="hdrDescBox">
+              <strong>关闭（SDR 原画）</strong>：不介入色彩色调映射；也可在游戏内随时点击荣耀侧边栏 HDR 图标独立开启并切换风格。
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- 双组联动插帧选择器 -->
       <div class="card">
         <div class="card-head">
@@ -369,10 +351,7 @@
         </div>
         <div class="card-body">
           <div class="field-block">
-            <div class="field-label">
-              <span>第 1 组 · 插帧倍率（直观显示，内部自动映射高通底层）</span>
-              <span>游戏内可 1 秒无感秒切</span>
-            </div>
+            <div class="field-label"><span>插帧倍率（游戏内长按超帧图标可 1 秒热切）</span><span>自动映射高通底层枚举</span></div>
             <div class="seg seg-grid-4" id="segMult">
               <button class="seg-btn" type="button" data-val="1">1×（仅超分）</button>
               <button class="seg-btn" type="button" data-val="2">2×（黄金推荐）</button>
@@ -380,12 +359,8 @@
               <button class="seg-btn" type="button" data-val="4">4×</button>
             </div>
           </div>
-
           <div class="field-block">
-            <div class="field-label">
-              <span>第 2 组 · 游戏内原生帧率</span>
-              <span>用于推算目标帧率与刷新率建议</span>
-            </div>
+            <div class="field-label"><span>游戏内原生帧率参考</span><span>用于推算刷新率与防超限提醒</span></div>
             <div class="seg seg-grid-4" id="segBaseFps">
               <button class="seg-btn" type="button" data-val="30">30 FPS</button>
               <button class="seg-btn" type="button" data-val="45">45 FPS</button>
@@ -393,11 +368,10 @@
               <button class="seg-btn" type="button" data-val="72">72 FPS</button>
             </div>
           </div>
-
           <div class="calc-banner" id="calcBanner">
             <div>
               <div class="calc-formula" id="calcFormula">60 FPS × 2× = 120 FPS</div>
-              <div class="calc-hint" id="calcHint">实测黄金稳态（0 报错、最低延迟）；建议将平板屏幕锁定 120Hz 以获得完美 8.33ms 等距步调。</div>
+              <div class="calc-hint" id="calcHint">2× 为实测黄金稳态，建议屏幕锁 120Hz。</div>
             </div>
             <span class="pill pill-ok" id="calcBadge">推荐档位</span>
           </div>
@@ -415,30 +389,22 @@
         </div>
         <div class="card-body">
           <div class="field-block">
-            <div class="field-label">
-              <span>目标超分分辨率（改分辨率重进游戏生效）</span>
-              <span>屏幕物理 3200×2000 (16:10)</span>
-            </div>
+            <div class="field-label"><span>目标超分分辨率（改分辨率重进游戏生效）</span><span>物理 3200×2000 (16:10)</span></div>
             <div class="seg seg-grid-4" id="segRes">
               <button class="seg-btn" type="button" data-val="native">原生 1:1</button>
               <button class="seg-btn" type="button" data-val="2240x1400">2240×1400</button>
               <button class="seg-btn" type="button" data-val="2560x1600">2560×1600</button>
               <button class="seg-btn" type="button" data-val="3200x2000">3200×2000</button>
             </div>
-            <div class="notice" id="resDescBox">
-              <strong>2560×1600（实测 120 帧黄金甜点）</strong>：Adreno 750 SGSR 实时锐化上采样 + HTP v75 满血 120fps，HWC DEVICE 直出、零内存泄漏。
-            </div>
+            <div class="notice" id="resDescBox"></div>
           </div>
-
           <div class="field-block">
-            <div class="field-label">
-              <span>SGSR 边缘重建锐化强度（游戏运行中 1 秒免重启热切）</span>
-              <span>12-tap textureGather + BT.709</span>
-            </div>
-            <div class="seg seg-grid-3" id="segSgsr">
-              <button class="seg-btn" type="button" data-val="0">关闭（双线性）</button>
-              <button class="seg-btn" type="button" data-val="1">均衡（1.6）</button>
-              <button class="seg-btn" type="button" data-val="2">锐利（2.4 · 默认）</button>
+            <div class="field-label"><span>SGSR 边缘锐化强度（游戏内 1 秒热切）</span><span>12-tap textureGather</span></div>
+            <div class="seg seg-grid-4" id="segSgsr">
+              <button class="seg-btn" type="button" data-val="0">关闭</button>
+              <button class="seg-btn" type="button" data-val="1">均衡 (1.6)</button>
+              <button class="seg-btn" type="button" data-val="2">锐利 (2.4)</button>
+              <button class="seg-btn" type="button" data-val="3">分屏 A/B</button>
             </div>
           </div>
         </div>
@@ -456,66 +422,150 @@
           <div class="preset-list">
             <div class="preset-item">
               <div class="preset-name"><span>满血 2.5K + 120 帧</span><span class="pill pill-ok">黄金推荐</span></div>
-              <div class="preset-meta">2560×1600 + SGSR 锐利 + 2× (60→120)。终末地/原神实测稳 120fps、零报错、零泄漏。</div>
-              <div class="preset-actions">
-                <button type="button" class="btn btn-primary preset-btn" data-mult="2" data-base="60" data-res="2560x1600" data-sgsr="2">套用黄金 120 帧</button>
-              </div>
+              <div class="preset-meta">2560×1600 + SGSR 锐利 + 2× (60→120) + 自然 HDR。兼顾清晰度、帧率与光影通透度。</div>
+              <div class="preset-actions"><button type="button" class="btn btn-primary preset-btn" data-mult="2" data-base="60" data-res="2560x1600" data-sgsr="2" data-hdr="1">套用 2.5K 120+HDR</button></div>
             </div>
             <div class="preset-item">
-              <div class="preset-name"><span>低温续航 2.2K + 120 帧</span><span class="pill pill-muted">8GB 省电</span></div>
-              <div class="preset-meta">2240×1400 + SGSR 锐利 + 2× (60→120)。更低显存与功耗，适合长续航高帧率刷本。</div>
-              <div class="preset-actions">
-                <button type="button" class="btn preset-btn" data-mult="2" data-base="60" data-res="2240x1400" data-sgsr="2">套用省电 120 帧</button>
-              </div>
+              <div class="preset-name"><span>低温续航 2.2K + 120 帧</span><span class="pill pill-muted">省电</span></div>
+              <div class="preset-meta">2240×1400 + SGSR 锐利 + 2× (60→120) + 关闭 HDR。更低显存与功耗，适合长续航。</div>
+              <div class="preset-actions"><button type="button" class="btn preset-btn" data-mult="2" data-base="60" data-res="2240x1400" data-sgsr="2" data-hdr="0">套用省电 120 帧</button></div>
             </div>
             <div class="preset-item">
-              <div class="preset-name"><span>3.2K 点对点高清 60 帧</span><span class="pill pill-muted">拍照/大世界</span></div>
-              <div class="preset-meta">3200×2000 1:1 屏幕点对点 + SGSR 锐利 + 1× (仅超分)。适合 60 帧高画质观光或 30→60。</div>
-              <div class="preset-actions">
-                <button type="button" class="btn preset-btn" data-mult="1" data-base="60" data-res="3200x2000" data-sgsr="2">套用 3.2K 超清</button>
-              </div>
+              <div class="preset-name"><span>3.2K 点对点超清 HDR</span><span class="pill pill-muted">拍照/大世界</span></div>
+              <div class="preset-meta">3200×2000 1:1 点对点 + SGSR 锐利 + 1× + 炫彩 HDR。观光大世界与截图利器。</div>
+              <div class="preset-actions"><button type="button" class="btn preset-btn" data-mult="1" data-base="60" data-res="3200x2000" data-sgsr="2" data-hdr="2">套用 3.2K 炫彩 HDR</button></div>
             </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 扩展生态位：全游戏 HDR + 视频 VPP 底层就绪 -->
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">
-            <svg class="ic" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9l5 3-5 3V9z"/></svg>
-            <span>扩展通道（荣耀侧边栏联动 · HDR 预留位 · 视频 VPP 底层）</span>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="row">
-            <div class="row-info">
-              <div class="row-title">荣耀游戏管家侧边栏四开关零注入桥接（v1.5 抗升级）</div>
-              <div class="row-desc">纯无头 APK（无桌面图标），LSPosed 仅限 <code>com.hihonor.gameassistant</code>，对所有游戏 0 注入。内置 DEX 特征定位器，自动免疫荣耀商店更新改名；超帧与画质增强均支持游戏内 1 秒热切，幻影稳帧已解除灰显。</div>
-            </div>
-            <span class="pill pill-muted" id="pillBridge">检测中</span>
-          </div>
-          <div class="row">
-            <div class="row-info">
-              <div class="row-title">全游戏 HDR 独立开关通道（下一阶段预留）</div>
-              <div class="row-desc">侧边栏已拆出原生独立 HDR 图标并写入 <code>hdr.&lt;pkg&gt;</code>，待下一阶段接入全游戏 HDR 渲染后端。</div>
-            </div>
-            <span class="pill pill-muted">已预留</span>
-          </div>
-          <div class="row">
-            <div class="row-info">
-              <div class="row-title">高通 VPP 视频超分/补帧底层注册（<code>libqc2vppfilter.so</code>）</div>
-              <div class="row-desc">开机已同步纯内存补丁 <code>video_system_specs.json</code> 注册高通原生 VPP 滤镜，为后续视频补帧开关就绪底层硬件管线。</div>
-            </div>
-            <span class="pill pill-muted" id="pillVideoVpp">检测中</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= TAB 2: 独立游戏与遥测 ================= -->
+    <!-- ================= TAB 2: 高通原生视频 VPP 超分与补帧 ================= -->
+    <section class="tab-panel" id="tab-video">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <svg class="ic" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            <span>视频硬件增强开关（与控制中心快捷磁贴联动）</span>
+          </div>
+          <span class="pill pill-muted" id="vppSvcPill">检测中</span>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="row-info">
+              <div class="row-title">视频 AI 超分（Hexagon HTP AIS 2×）</div>
+              <div class="row-desc">对 480p / 720p 横竖屏硬解视频实时 2 倍 AI 超分（720p→1440p），1080p 及以上自动旁路。</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="swVppAis" /><span class="slider"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-info">
+              <div class="row-title">视频光流插帧（CVP FRC 动态补帧）</div>
+              <div class="row-desc">对 24/25/30fps 硬解视频（最高 1080p）实时光流补帧；自动跳过视频通话与低延迟远程串流（low-latency）。</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="swVppFrc" /><span class="slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <svg class="ic" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+            <span>视频补帧参数、温控熔断与分屏验真</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="field-block">
+            <div class="field-label"><span>插帧目标倍率</span><span>1080p 自动钳位 2× 防掉帧</span></div>
+            <div class="seg seg-grid-3" id="segVppInterp">
+              <button class="seg-btn" type="button" data-val="2X">2×（60fps）</button>
+              <button class="seg-btn" type="button" data-val="3X">3×（90fps）</button>
+              <button class="seg-btn" type="button" data-val="4X">4×（120fps）</button>
+            </div>
+          </div>
+
+          <div class="field-block">
+            <div class="field-label"><span>光流补偿强度</span><span>番剧字幕多可选中档减少果冻</span></div>
+            <div class="seg seg-grid-3" id="segVppLevel">
+              <button class="seg-btn" type="button" data-val="LOW">低（自然）</button>
+              <button class="seg-btn" type="button" data-val="MEDIUM">中（均衡）</button>
+              <button class="seg-btn" type="button" data-val="HIGH">高（极致丝滑）</button>
+            </div>
+          </div>
+
+          <div class="field-block">
+            <div class="field-label"><span>电池温控熔断阈值</span><span>超温自动回退原画</span></div>
+            <div class="seg seg-grid-4" id="segVppTemp">
+              <button class="seg-btn" type="button" data-val="42">42 °C</button>
+              <button class="seg-btn" type="button" data-val="45">45 °C（推荐）</button>
+              <button class="seg-btn" type="button" data-val="48">48 °C</button>
+              <button class="seg-btn" type="button" data-val="0">关闭保护</button>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="row-info">
+              <div class="row-title">允许 60fps 源插帧至 120fps</div>
+              <div class="row-desc">开启后对 60fps 720p/1080p 视频强制 2× 插帧；关闭时仅对 45fps 以下视频补帧。</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="swVppAllow60" /><span class="slider"></span></label>
+          </div>
+
+          <div class="row">
+            <div class="row-info">
+              <div class="row-title">硬件级 50/50 左右分屏对比模式（DEMO）</div>
+              <div class="row-desc">左半原画、右半高通 VPP 实时增强，播视频时一眼验真 AIS 2× 与 FRC 效果。</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="swVppDemo" /><span class="slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>视频生效应用（自动同步 LSPosed 作用域，严禁游戏入列）</span>
+          </div>
+          <div class="seg" id="segVppScope">
+            <button class="seg-btn" type="button" data-val="whitelist">白名单模式</button>
+            <button class="seg-btn" type="button" data-val="all">全局模式</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="app-grid" id="vppAppGrid"></div>
+          <div class="add-bar">
+            <input class="text-input" id="inpCustomVppPkg" type="text" placeholder="添加自定义视频/网盘/播放器包名，如 org.videolan.vlc" />
+            <button class="btn btn-primary" id="btnAddVppPkg" type="button">添加并同步作用域</button>
+          </div>
+          <div class="notice">
+            提示：勾选或新增视频应用时，模块会自动通过 <code>tb710_lsp_scope</code> 同步更新 LSPosed 注入列表（新加入应用的首次作用域变动需重启平板或重启对应 App 生效）。相机、录屏、微信/QQ、串流与所有游戏均受硬黑名单保护，永不误伤。
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <svg class="ic" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span>视频硬解 VPP 实时命中日志</span>
+          </div>
+          <button class="btn btn-sm" id="btnClearVppLog" type="button">清空日志</button>
+        </div>
+        <div class="table-wrap">
+          <table class="log-tbl">
+            <thead><tr><th>时间</th><th>应用包名</th><th>源规格</th><th>处理动作</th></tr></thead>
+            <tbody id="vppLogBody">
+              <tr><td colspan="4" class="empty-state">暂无解码命中记录，播放硬解视频后点右上角刷新查看</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: 单游戏覆盖与底层遥测 ================= -->
     <section class="tab-panel" id="tab-apps">
-      <!-- 单游戏独立精确覆盖 -->
       <div class="card">
         <div class="card-head">
           <div class="card-title">
@@ -526,7 +576,7 @@
         </div>
         <div class="card-body">
           <p class="card-desc">
-            可为任意游戏单独定制超帧/超分开关、专属倍率（<code>1×/2×/3×/4×</code>）、专属分辨率、专属 SGSR 锐化及 HDR 预留状态；未单独配置的游戏自动继承 Tab 1 的全局预设。
+            可为任意游戏单独定制超帧/超分开关、倍率、分辨率、SGSR 锐化与 <strong>游戏 HDR 风格</strong>；游戏内在荣耀游戏管家侧边栏热切面板里的改动拥有最高实时优先级。
           </p>
           <div class="add-bar">
             <select id="selInstalledPkg" class="select" aria-label="选择已装应用或游戏">
@@ -536,17 +586,16 @@
             <button class="btn btn-primary" id="btnAddPerApp" type="button">添加独立配置</button>
           </div>
           <div class="per-app-list" id="perAppList">
-            <div class="empty-state">暂无独立覆盖项（所有白名单与侧边栏开启的游戏均自动继承全局预设）</div>
+            <div class="empty-state">暂无独立覆盖项（所有白名单游戏自动继承全局预设）</div>
           </div>
         </div>
       </div>
 
-      <!-- 游戏白名单管理 -->
       <div class="card">
         <div class="card-head">
           <div class="card-title">
             <svg class="ic" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-            <span>默认启用名单（自动同步至 <code>gpp_app_list</code>）</span>
+            <span>默认启用游戏名单（同步至 <code>gpp_app_list</code>）</span>
           </div>
           <div class="btn-row">
             <button id="btnRestoreWl" class="btn btn-sm" type="button">恢复精选 60 帧名单</button>
@@ -554,19 +603,15 @@
           </div>
         </div>
         <div class="card-body">
-          <p class="card-desc">
-            名单内的游戏与荣耀侧边栏开启的游戏会自动合并写入纯内存 <code>/system_ext/etc/gpp_app_list</code>（无游戏运行时 2 秒自动安全同步，免重启平板）。
-          </p>
           <textarea id="wlInput" class="wl" spellcheck="false" placeholder="com.hypergryph.endfield"></textarea>
         </div>
       </div>
 
-      <!-- 底层遥测与守护日志 -->
       <div class="card">
         <div class="card-head">
           <div class="card-title">
             <svg class="ic" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            <span>底层挂载与实时遥测</span>
+            <span>双管线底层挂载与实时遥测</span>
           </div>
         </div>
         <div class="card-body">
@@ -575,7 +620,8 @@
               <tr><td class="kv-k">纯内存挂载日志</td><td class="kv-v" id="kvMount">--</td></tr>
               <tr><td class="kv-k">核心服务 PID</td><td class="kv-v" id="kvPids">--</td></tr>
               <tr><td class="kv-k">活跃运行 Props</td><td class="kv-v" id="kvProps">--</td></tr>
-              <tr><td class="kv-k">侧边栏实时记录</td><td class="kv-v" id="kvBridge">--</td></tr>
+              <tr><td class="kv-k">LSPosed 自动作用域</td><td class="kv-v" id="kvLsp">--</td></tr>
+              <tr><td class="kv-k">侧边栏/浮窗热切记录</td><td class="kv-v" id="kvBridge">--</td></tr>
               <tr><td class="kv-k">gpp_app_list 数量</td><td class="kv-v" id="kvAppCnt">--</td></tr>
             </tbody>
           </table>
@@ -594,8 +640,36 @@
 (function() {
   "use strict";
 
+  const MOD_DIR = "/data/adb/modules/tb710_magicos10_gpp_enhance";
   const CFG_DIR = "/data/adb/tb710_gpp_enhance";
   const PKG_RE = /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$/;
+
+  const PRESET_VPP_APPS = [
+    { pkg: "com.hihonor.hnvideoplayer", name: "荣耀视频" },
+    { pkg: "com.zui.gallery", name: "系统相册" },
+    { pkg: "com.hihonor.youku.video", name: "荣耀优酷视频" },
+    { pkg: "tv.danmaku.bili", name: "哔哩哔哩" },
+    { pkg: "tv.danmaku.bilibilihd", name: "哔哩哔哩 HD" },
+    { pkg: "com.ss.android.ugc.aweme", name: "抖音" },
+    { pkg: "dev.margbug.mydouyin", name: "ReDouyin (横屏抖音)" },
+    { pkg: "com.google.android.youtube", name: "YouTube" },
+    { pkg: "org.videolan.vlc", name: "VLC 播放器" },
+    { pkg: "com.mxtech.videoplayer.ad", name: "MX Player" },
+    { pkg: "com.mxtech.videoplayer.pro", name: "MX Player Pro" },
+    { pkg: "com.tencent.qqlive", name: "腾讯视频" },
+    { pkg: "com.qiyi.video", name: "爱奇艺" },
+    { pkg: "com.qiyi.video.pad", name: "爱奇艺 Pad" },
+    { pkg: "com.youku.phone", name: "优酷视频" },
+    { pkg: "com.smile.gifmaker", name: "快手" },
+    { pkg: "com.xingin.xhs", name: "小红书" },
+    { pkg: "com.twitter.android", name: "X (Twitter)" },
+    { pkg: "xyz.nextalone.nagram", name: "Nagram" },
+    { pkg: "org.telegram.messenger", name: "Telegram" },
+    { pkg: "com.pikcloud.pikpak", name: "PikPak 网盘" },
+    { pkg: "com.quark.browser", name: "夸克浏览器" },
+    { pkg: "com.android.chrome", name: "Chrome" },
+    { pkg: "com.microsoft.emmx", name: "Edge 浏览器" }
+  ];
 
   const GAME_LABELS = {
     "com.hypergryph.endfield": "明日方舟：终末地",
@@ -626,59 +700,48 @@
 
   const CURATED_WL = [
     "# TB710FU MagicOS 10 精选 60 帧二游/开放世界名单（零游戏注入）",
-    "com.hypergryph.endfield",
-    "com.hypergryph.endfield.bilibili",
-    "com.gryphline.endfield.gp",
-    "com.miHoYo.Yuanshen",
-    "com.miHoYo.ys.bilibili",
-    "com.miHoYo.GenshinImpact",
-    "com.miHoYo.hkrpg",
-    "com.miHoYo.hkrpg.bilibili",
-    "com.HoYoverse.hkrpgoversea",
-    "com.hottagames.yh",
-    "com.hottagames.yh.laohu",
-    "com.hottagames.yh.bilibili",
-    "com.hottagames.yh.tap",
-    "com.miHoYo.Nap",
-    "com.miHoYo.Nap.bilibili",
-    "com.HoYoverse.Nap",
-    "com.kurogame.mingchao",
-    "com.kurogame.mingchao.bilibili",
-    "com.kurogame.wutheringwaves.global",
-    "com.netease.yyslscn",
-    "com.netease.yysls",
-    "com.papegames.infinitynikki",
-    "com.papegames.lysk.cn",
-    "com.netease.sky",
-    "com.netease.dwrg",
-    "com.hypergryph.arknights",
-    "com.miHoYo.enterprise.NGHSoD",
-    "com.kurogame.haru.hero",
-    "com.shenlan.m.reverse1999",
-    "com.hero.dna.gf",
-    "com.dragonli.projectsnow.lhm",
-    "com.Sunborn.SnqxExilium"
+    "com.hypergryph.endfield", "com.hypergryph.endfield.bilibili", "com.gryphline.endfield.gp",
+    "com.miHoYo.Yuanshen", "com.miHoYo.ys.bilibili", "com.miHoYo.GenshinImpact",
+    "com.miHoYo.hkrpg", "com.miHoYo.hkrpg.bilibili", "com.HoYoverse.hkrpgoversea",
+    "com.hottagames.yh", "com.hottagames.yh.laohu", "com.hottagames.yh.bilibili", "com.hottagames.yh.tap",
+    "com.miHoYo.Nap", "com.miHoYo.Nap.bilibili", "com.HoYoverse.Nap",
+    "com.kurogame.mingchao", "com.kurogame.mingchao.bilibili", "com.kurogame.wutheringwaves.global",
+    "com.netease.yyslscn", "com.netease.yysls",
+    "com.papegames.infinitynikki", "com.papegames.lysk.cn",
+    "com.netease.sky", "com.netease.dwrg", "com.hypergryph.arknights",
+    "com.miHoYo.enterprise.NGHSoD", "com.kurogame.haru.hero", "com.shenlan.m.reverse1999",
+    "com.hero.dna.gf", "com.dragonli.projectsnow.lhm", "com.Sunborn.SnqxExilium"
   ].join("\n") + "\n";
 
   const RES_DESC = {
-    "native": "<strong>原生 1:1（不改分辨率）</strong>：保留游戏原生输出尺寸，仅应用 SGSR 边缘锐化与/或 HTP 硬件插帧，开销最低。",
-    "2240x1400": "<strong>2240×1400（省电甜点）</strong>：比 2.5K 少约 23% 像素吞吐，8GB 内存与低温续航友好，轻松满血 120fps。",
-    "2560x1600": "<strong>2560×1600（实测 120 帧黄金默认）</strong>：终末地/原神实测稳跑 120fps、HWC DEVICE 直出、零内存泄漏、清晰度跃升显著。",
-    "3200x2000": "<strong>3200×2000（3.2K 屏幕 1:1 点对点）</strong>：超过 SM8650Q 8.33ms 120fps 预算（实测约 58~60fps），强烈建议配合 <strong>1× 仅超分</strong> 或 <strong>30→60</strong> 拍照/观光使用。"
+    "native": "<strong>原生 1:1（不改分辨率）</strong>：保留游戏原生输出尺寸，开销最低。",
+    "2240x1400": "<strong>2240×1400（省电甜点）</strong>：像素吞吐较 2.5K 降低 23%，轻松满血 120fps。",
+    "2560x1600": "<strong>2560×1600（实测 120 帧黄金默认）</strong>：HWC DEVICE 直出、零内存泄漏、清晰度跃升显著。",
+    "3200x2000": "<strong>3200×2000（3.2K 点对点）</strong>：超过 8.33ms 120fps 预算，建议配合 <strong>1×</strong> 或 <strong>30→60</strong> 拍照观光。"
   };
 
-  const SGSR_LABELS = { "0": "关闭", "1": "均衡", "2": "锐利" };
+  const HDR_LABELS = { "0": "关闭", "1": "自然 HDR", "2": "炫彩 HDR", "3": "影院对比", "4": "分屏 A/B" };
+  const HDR_DESC = {
+    "0": "<strong>关闭（SDR 原画）</strong>：零额外采样开销；进游戏后仍可点击侧边栏 HDR 图标单独开启并热切风格。",
+    "1": "<strong>自然 HDR（Balanced · 推荐）</strong>：温和暗部提亮 + 无光晕局部微对比 + 柔和高光滚降 + 肤色保护，久看不刺眼。",
+    "2": "<strong>炫彩 HDR（Vivid）</strong>：通透高光动态拉伸 + 广色域感 Vibrance 增强，开放世界与二次元场景立体感拉满。",
+    "3": "<strong>影院对比（Cinema）</strong>：深邃暗场 + 强 Filmic 胶片级明暗反差，适合暗黑地牢与剧情过场。",
+    "4": "<strong>左右分屏 A/B 对比</strong>：左半 SDR 原画、右半炫彩 HDR（琥珀色中线分隔），实机一眼验真效果。"
+  };
+  const SGSR_LABELS = { "0": "关闭", "1": "均衡", "2": "锐利", "3": "分屏 A/B" };
 
   let cbSeq = 0;
   let dashReqSeq = 0;
   let writeChain = Promise.resolve();
 
   const state = {
-    mult: 2,
-    baseFps: 60,
-    res: "2560x1600",
-    sgsr: "2",
-    perApp: [] // [{pkg, frc, sr, mult, res, sgsr, hdr}]
+    mult: 2, baseFps: 60, res: "2560x1600", sgsr: "2", hdr: "0",
+    perApp: []
+  };
+  const vpp = {
+    ready: false, ais: true, frc: true, interp: "2X", level: "HIGH",
+    allow60: false, demo: false, scope: "whitelist", tempLimit: "45",
+    wlSet: new Set()
   };
 
   function toast(msg) {
@@ -700,26 +763,16 @@
         delete window[cbName];
         resolve({ errno: Number(errno), stdout: String(stdout || ""), stderr: String(stderr || "") });
       };
-      try {
-        ksu.exec(cmd, "{}", cbName);
-      } catch (e) {
-        delete window[cbName];
-        resolve({ errno: 1, stdout: "", stderr: String(e) });
-      }
+      try { ksu.exec(cmd, "{}", cbName); }
+      catch (e) { delete window[cbName]; resolve({ errno: 1, stdout: "", stderr: String(e) }); }
     });
   }
 
-  function setDot(id, cls) {
-    const el = document.getElementById(id);
-    if (el) el.className = "dot " + cls;
-  }
-
+  function setDot(id, cls) { const el = document.getElementById(id); if (el) el.className = "dot " + cls; }
   function setSegActive(id, val) {
     const root = document.getElementById(id);
     if (!root) return;
-    root.querySelectorAll(".seg-btn").forEach(b => {
-      b.classList.toggle("active", b.dataset.val === String(val));
-    });
+    root.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.val === String(val)));
   }
 
   function enqueueWrite(label, cmd, afterOk) {
@@ -741,6 +794,11 @@
     setSegActive("segBaseFps", state.baseFps);
     setSegActive("segRes", state.res);
     setSegActive("segSgsr", state.sgsr);
+    setSegActive("segHdr", state.hdr);
+
+    document.getElementById("hdrModePill").textContent = HDR_LABELS[state.hdr] || "关闭";
+    document.getElementById("hdrModePill").className = "pill " + (state.hdr === "0" ? "pill-muted" : "pill-ok");
+    document.getElementById("hdrDescBox").innerHTML = HDR_DESC[state.hdr] || HDR_DESC["0"];
 
     const target = state.baseFps * state.mult;
     const banner = document.getElementById("calcBanner");
@@ -750,38 +808,26 @@
     const pill = document.getElementById("frcTargetPill");
 
     if (state.mult === 1) {
-      formula.textContent = `${state.baseFps} FPS × 1× = ${state.baseFps} FPS（关闭插帧 · 仅跑超分）`;
-      hint.textContent = "零插帧延迟，可安心配合 3200×2000 3.2K 点对点超分获得极致画质。";
-      badge.textContent = "仅超分";
-      badge.className = "pill pill-muted";
+      formula.textContent = `${state.baseFps} FPS × 1× = ${state.baseFps} FPS（关闭插帧 · 仅超分/HDR）`;
+      hint.textContent = "零插帧延迟，可配合 3200×2000 3.2K 点对点超分与炫彩 HDR。";
+      badge.textContent = "仅超分"; badge.className = "pill pill-muted";
       banner.classList.remove("calc-warn");
-      pill.textContent = "1× 仅超分";
-      pill.className = "pill pill-muted";
+      pill.textContent = "1× 仅超分"; pill.className = "pill pill-muted";
     } else if (target > 144) {
-      formula.textContent = `${state.baseFps} FPS × ${state.mult}× = ${target} FPS（超出屏幕 144Hz 上限！）`;
-      hint.textContent = "超过 TB710FU 144Hz 面板上限，高通 HTP 将强制钳位并增加缓冲压力；请调低倍率或将游戏帧率切至 30/45 FPS。";
-      badge.textContent = "超出 144Hz";
-      badge.className = "pill pill-red";
+      formula.textContent = `${state.baseFps} FPS × ${state.mult}× = ${target} FPS（超出 144Hz 上限！）`;
+      hint.textContent = "超过 TB710FU 144Hz 面板上限，请降低倍率或将游戏原生帧率切至 30/45 FPS。";
+      badge.textContent = "超出 144Hz"; badge.className = "pill pill-red";
       banner.classList.add("calc-warn");
-      pill.textContent = `${target} FPS (超限)`;
-      pill.className = "pill pill-red";
+      pill.textContent = `${target} FPS (超限)`; pill.className = "pill pill-red";
     } else {
       formula.textContent = `${state.baseFps} FPS × ${state.mult}× = ${target} FPS`;
       banner.classList.remove("calc-warn");
-      if (state.mult === 2) {
-        const hzHint = (target === 120) ? "建议锁屏 120Hz 以获得完美 8.33ms 等距步调。" :
-                       (target === 144) ? "请将屏幕设为 144Hz 匹配 72→144。" :
-                       (target === 90) ? "推荐锁屏 90Hz 匹配 45→90。" : "60/120Hz 屏幕均可完美等距输出。";
-        hint.textContent = "2× 为高通 HTP v75 实测 0 报错黄金稳态，支持侧边栏 1 秒秒切。" + hzHint;
-        badge.textContent = "黄金稳态";
-        badge.className = "pill pill-ok";
-        pill.className = "pill pill-ok";
-      } else {
-        hint.textContent = `${state.mult}× 需游戏内真正锁定 ${state.baseFps} FPS 才可稳定输出 ${target} FPS；若游戏实际跑 60 帧会被自动钳位。`;
-        badge.textContent = "进阶多倍";
-        badge.className = "pill pill-warn";
-        pill.className = "pill pill-warn";
-      }
+      hint.textContent = state.mult === 2
+        ? "2× 为高通 HTP v75 实测 0 报错黄金稳态，支持游戏内 1 秒秒切。"
+        : `${state.mult}× 需游戏内锁定 ${state.baseFps} FPS 才可稳定输出 ${target} FPS。`;
+      badge.textContent = state.mult === 2 ? "黄金稳态" : "进阶多倍";
+      badge.className = "pill " + (state.mult === 2 ? "pill-ok" : "pill-warn");
+      pill.className = badge.className;
       pill.textContent = `${state.baseFps} → ${target} FPS`;
     }
 
@@ -790,11 +836,66 @@
     const sgsrLabel = SGSR_LABELS[state.sgsr] || "锐利";
     document.getElementById("srModePill").textContent = `${resLabel} · ${sgsrLabel}`;
 
-    document.getElementById("valFrc").textContent = state.mult === 1 ? "1× (仅超分)" : `${state.baseFps}→${Math.min(target, 144)} FPS`;
-    setDot("dotFrc", target > 144 ? "dot-red" : (state.mult === 1 ? "dot-amber" : "dot-green"));
-    document.getElementById("valSr").textContent = resLabel;
-    document.getElementById("subSr").textContent = `SGSR ${sgsrLabel} · 1 秒热切`;
-    setDot("dotSr", state.sgsr === "0" && state.res === "native" ? "dot-amber" : "dot-green");
+    const frcTxt = state.mult === 1 ? "1×" : `${state.baseFps}→${Math.min(target, 144)}`;
+    document.getElementById("valFrc").textContent = `${frcTxt} · ${resLabel}`;
+    document.getElementById("subFrc").textContent = `SGSR ${sgsrLabel} · HDR ${HDR_LABELS[state.hdr] || "关闭"}`;
+    setDot("dotFrc", target > 144 ? "dot-red" : "dot-green");
+  }
+
+  function updateVppUI() {
+    document.getElementById("swVppAis").checked = vpp.ais;
+    document.getElementById("swVppFrc").checked = vpp.frc;
+    document.getElementById("swVppAllow60").checked = vpp.allow60;
+    document.getElementById("swVppDemo").checked = vpp.demo;
+    setSegActive("segVppInterp", vpp.interp);
+    setSegActive("segVppLevel", vpp.level);
+    setSegActive("segVppTemp", vpp.tempLimit);
+    setSegActive("segVppScope", vpp.scope);
+
+    const activeTxt = !vpp.ready ? "底层未就绪" : (vpp.ais && vpp.frc ? "AIS + FRC" : (vpp.ais ? "仅 AIS 2×" : (vpp.frc ? `仅 FRC ${vpp.interp}` : "已关闭")));
+    document.getElementById("valVpp").textContent = activeTxt;
+    document.getElementById("subVpp").textContent = vpp.ready ? `倍率 ${vpp.interp} · 强度 ${vpp.level}` : "需重启激活 json";
+    setDot("dotVpp", !vpp.ready ? "dot-red" : ((vpp.ais || vpp.frc) ? "dot-green" : "dot-amber"));
+
+    const pill = document.getElementById("vppSvcPill");
+    pill.textContent = vpp.ready ? (vpp.ais || vpp.frc ? "VPP 已就绪" : "VPP 待机") : "未注册";
+    pill.className = "pill " + (vpp.ready ? ((vpp.ais || vpp.frc) ? "pill-ok" : "pill-muted") : "pill-red");
+    renderVppApps();
+  }
+
+  function renderVppApps() {
+    const grid = document.getElementById("vppAppGrid");
+    grid.innerHTML = "";
+    const allItems = [...PRESET_VPP_APPS];
+    const presetSet = new Set(PRESET_VPP_APPS.map(x => x.pkg));
+    Array.from(vpp.wlSet).sort().forEach(p => {
+      if (!presetSet.has(p) && PKG_RE.test(p)) allItems.push({ pkg: p, name: p });
+    });
+
+    allItems.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "app-item";
+      const meta = document.createElement("div");
+      meta.className = "app-meta";
+      const n = document.createElement("div"); n.className = "app-name"; n.textContent = item.name;
+      const p = document.createElement("div"); p.className = "app-pkg"; p.textContent = item.pkg;
+      meta.appendChild(n); meta.appendChild(p);
+
+      const sw = document.createElement("label");
+      sw.className = "switch";
+      const inp = document.createElement("input");
+      inp.type = "checkbox";
+      inp.checked = vpp.wlSet.has(item.pkg);
+      inp.addEventListener("change", () => {
+        if (inp.checked) vpp.wlSet.add(item.pkg);
+        else vpp.wlSet.delete(item.pkg);
+        saveVppWhitelist(`${inp.checked ? "已启用" : "已移除"} ${item.name} 并同步作用域`);
+      });
+      const sl = document.createElement("span"); sl.className = "slider";
+      sw.appendChild(inp); sw.appendChild(sl);
+      row.appendChild(meta); row.appendChild(sw);
+      grid.appendChild(row);
+    });
   }
 
   function saveGlobalConfig(toastMsg) {
@@ -804,20 +905,35 @@
       tw = Number(sp[0]) || 2560;
       th = Number(sp[1]) || 1600;
     }
-    const rawTarget = state.baseFps * state.mult;
-    const maxfps = Math.min(144, Math.max(60, rawTarget));
+    const maxfps = Math.min(144, Math.max(60, state.baseFps * state.mult));
     const content = [
-      "# TB710FU GPP + SGSR 全局默认配置",
-      `target_w=${tw}`,
-      `target_h=${th}`,
-      `sgsr_mode=${state.sgsr}`,
-      `interp_mult=${state.mult}`,
-      `base_fps=${state.baseFps}`,
-      `maxfps=${maxfps}`
+      "# TB710FU GPP + SGSR + HDR 全局默认配置",
+      `target_w=${tw}`, `target_h=${th}`,
+      `sgsr_mode=${state.sgsr}`, `interp_mult=${state.mult}`,
+      `base_fps=${state.baseFps}`, `maxfps=${maxfps}`, `hdr_mode=${state.hdr}`
     ].join("\n") + "\n";
     const b64 = btoa(unescape(encodeURIComponent(content)));
-    const cmd = `mkdir -p ${CFG_DIR} && echo "${b64}" | base64 -d > ${CFG_DIR}/global.conf && chmod 0644 ${CFG_DIR}/global.conf`;
-    enqueueWrite(toastMsg || "全局配置已保存", cmd);
+    enqueueWrite(toastMsg || "全局配置已保存",
+      `mkdir -p ${CFG_DIR} && echo "${b64}" | base64 -d > ${CFG_DIR}/global.conf && chmod 0644 ${CFG_DIR}/global.conf`);
+  }
+
+  function saveVppSetting(key, val, toastMsg) {
+    enqueueWrite(toastMsg, `settings put global ${key} "${String(val).replace(/"/g, "")}"`);
+  }
+
+  function saveVppWhitelist(toastMsg) {
+    const arr = Array.from(vpp.wlSet).filter(p => PKG_RE.test(p)).sort();
+    const csv = arr.join(",");
+    const lines = arr.join("\n") + "\n";
+    const b64 = btoa(unescape(encodeURIComponent(lines)));
+    const cmd = [
+      `mkdir -p ${CFG_DIR}`,
+      `echo "${b64}" | base64 -d > ${CFG_DIR}/vpp_whitelist.txt`,
+      `chmod 0644 ${CFG_DIR}/vpp_whitelist.txt`,
+      `settings put global tb710_vpp_whitelist "${csv}"`,
+      `sh ${MOD_DIR}/tb710_sync_lsp_scope.sh ${MOD_DIR} >/dev/null 2>&1 || true`
+    ].join(" && ");
+    enqueueWrite(toastMsg || "视频白名单与 LSPosed 作用域已同步", cmd);
   }
 
   function savePerAppConfig(toastMsg) {
@@ -829,80 +945,88 @@
       lines.push([item.pkg, item.frc, item.sr, item.mult, item.res, item.sgsr, item.hdr].join("|"));
     });
     const b64 = btoa(unescape(encodeURIComponent(lines.join("\n") + "\n")));
-    const cmd = `mkdir -p ${CFG_DIR} && echo "${b64}" | base64 -d > ${CFG_DIR}/per_app.conf && chmod 0644 ${CFG_DIR}/per_app.conf`;
-    enqueueWrite(toastMsg || "独立游戏配置已保存", cmd);
+    enqueueWrite(toastMsg || "独立游戏配置已保存",
+      `mkdir -p ${CFG_DIR} && echo "${b64}" | base64 -d > ${CFG_DIR}/per_app.conf && chmod 0644 ${CFG_DIR}/per_app.conf`);
   }
 
   function renderPerAppList() {
     const root = document.getElementById("perAppList");
     if (!state.perApp.length) {
-      root.innerHTML = '<div class="empty-state">暂无独立覆盖项（所有白名单与侧边栏开启的游戏均自动继承全局预设）</div>';
+      root.innerHTML = '<div class="empty-state">暂无独立覆盖项（所有白名单游戏自动继承全局预设）</div>';
       return;
     }
     root.innerHTML = "";
     state.perApp.forEach((item, idx) => {
       const card = document.createElement("div");
       card.className = "per-app-card";
-
-      const head = document.createElement("div");
-      head.className = "per-app-head";
-      const titleBox = document.createElement("div");
-      const t = document.createElement("div");
-      t.className = "per-app-title";
-      t.textContent = GAME_LABELS[item.pkg] || item.pkg;
-      const p = document.createElement("div");
-      p.className = "per-app-pkg";
-      p.textContent = item.pkg;
-      titleBox.appendChild(t);
-      titleBox.appendChild(p);
+      const head = document.createElement("div"); head.className = "per-app-head";
+      const tb = document.createElement("div");
+      const t = document.createElement("div"); t.className = "per-app-title"; t.textContent = GAME_LABELS[item.pkg] || item.pkg;
+      const p = document.createElement("div"); p.className = "per-app-pkg"; p.textContent = item.pkg;
+      tb.appendChild(t); tb.appendChild(p);
 
       const delBtn = document.createElement("button");
-      delBtn.className = "btn btn-sm btn-danger";
-      delBtn.type = "button";
-      delBtn.textContent = "移除覆盖";
+      delBtn.className = "btn btn-sm btn-danger"; delBtn.type = "button"; delBtn.textContent = "移除覆盖";
       delBtn.addEventListener("click", () => {
         state.perApp.splice(idx, 1);
         renderPerAppList();
-        savePerAppConfig("已移除 " + item.pkg + " 独立覆盖（改回继承全局）");
+        savePerAppConfig("已移除 " + item.pkg + " 独立覆盖");
       });
-      head.appendChild(titleBox);
-      head.appendChild(delBtn);
+      head.appendChild(tb); head.appendChild(delBtn);
 
-      const grid = document.createElement("div");
-      grid.className = "per-app-grid";
-
-      function addSelect(labelText, field, opts) {
-        const box = document.createElement("div");
-        box.className = "mini-ctrl";
-        const lb = document.createElement("label");
-        lb.textContent = labelText;
+      const grid = document.createElement("div"); grid.className = "per-app-grid";
+      function addSel(labelText, field, opts) {
+        const box = document.createElement("div"); box.className = "mini-ctrl";
+        const lb = document.createElement("label"); lb.textContent = labelText;
         const sel = document.createElement("select");
         opts.forEach(([v, txt]) => {
-          const o = document.createElement("option");
-          o.value = v;
-          o.textContent = txt;
-          sel.appendChild(o);
+          const o = document.createElement("option"); o.value = v; o.textContent = txt; sel.appendChild(o);
         });
         sel.value = String(item[field]);
         sel.addEventListener("change", () => {
           item[field] = sel.value;
           savePerAppConfig("已更新 " + (GAME_LABELS[item.pkg] || item.pkg) + " 独立参数");
         });
-        box.appendChild(lb);
-        box.appendChild(sel);
-        grid.appendChild(box);
+        box.appendChild(lb); box.appendChild(sel); grid.appendChild(box);
       }
 
-      addSelect("超帧开关", "frc", [["1", "开启"], ["0", "关闭"]]);
-      addSelect("超分开关", "sr", [["1", "开启"], ["0", "关闭"]]);
-      addSelect("独立倍率", "mult", [["0", "继承全局"], ["1", "1× (不插帧)"], ["2", "2×"], ["3", "3×"], ["4", "4×"]]);
-      addSelect("独立分辨率", "res", [["0", "继承全局"], ["native", "原生 1:1"], ["2240x1400", "2240×1400"], ["2560x1600", "2560×1600"], ["3200x2000", "3200×2000"]]);
-      addSelect("独立 SGSR", "sgsr", [["-1", "继承全局"], ["0", "关闭"], ["1", "均衡 (1.6)"], ["2", "锐利 (2.4)"]]);
-      addSelect("HDR 预留位", "hdr", [["0", "关闭"], ["1", "开启 (预留)"]]);
+      addSel("超帧开关", "frc", [["1", "开启"], ["0", "关闭"]]);
+      addSel("超分开关", "sr", [["1", "开启"], ["0", "关闭"]]);
+      addSel("独立倍率", "mult", [["0", "继承全局"], ["1", "1×"], ["2", "2×"], ["3", "3×"], ["4", "4×"]]);
+      addSel("独立分辨率", "res", [["0", "继承全局"], ["native", "原生 1:1"], ["2240x1400", "2240×1400"], ["2560x1600", "2560×1600"], ["3200x2000", "3200×2000"]]);
+      addSel("独立 SGSR", "sgsr", [["-1", "继承全局"], ["0", "关闭"], ["1", "均衡 (1.6)"], ["2", "锐利 (2.4)"], ["3", "分屏 A/B"]]);
+      addSel("独立 HDR", "hdr", [["-1", "继承全局"], ["0", "关闭"], ["1", "自然 HDR"], ["2", "炫彩 HDR"], ["3", "影院对比"], ["4", "分屏 A/B"]]);
 
-      card.appendChild(head);
-      card.appendChild(grid);
-      root.appendChild(card);
+      card.appendChild(head); card.appendChild(grid); root.appendChild(card);
+    });
+  }
+
+  function renderVppLogs(lines) {
+    const body = document.getElementById("vppLogBody");
+    const rows = [];
+    for (let i = lines.length - 1; i >= 0 && rows.length < 25; i--) {
+      const line = lines[i];
+      const idx = line.indexOf("HIT|");
+      const bidx = line.indexOf("BYPASS|");
+      const pos = idx >= 0 ? idx : bidx;
+      if (pos < 0) continue;
+      const timeMatch = line.match(/\d{2}:\d{2}:\d{2}/);
+      const tStr = timeMatch ? timeMatch[0] : "--";
+      const parts = line.slice(pos).split("|");
+      if (parts.length >= 4) {
+        rows.push({ kind: parts[0], time: tStr, pkg: parts[1], spec: parts[2], act: parts[3] });
+      }
+    }
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="4" class="empty-state">暂无解码命中记录，播放硬解视频后点右上角刷新查看</td></tr>';
+      return;
+    }
+    body.innerHTML = "";
+    rows.forEach(r => {
+      const tr = document.createElement("tr");
+      const pillCls = r.kind === "HIT" ? "pill-ok" : "pill-muted";
+      tr.innerHTML = `<td>${r.time}</td><td>${r.pkg}</td><td>${r.spec}</td><td><span class="pill ${pillCls}">${r.act}</span></td>`;
+      body.appendChild(tr);
     });
   }
 
@@ -914,43 +1038,45 @@
       "echo GPP_PID=$(pidof gppservice 2>/dev/null || true)",
       "echo VPP_PID=$(pidof vppservice 2>/dev/null || true)",
       "echo GRD_PID=$(cat /mnt/tb710_gpp/guard.pid 2>/dev/null || true)",
-      "echo BRIDGE_OK=$(pm path com.tb710.gppbridge 2>/dev/null | head -n 1)",
       "echo BAT_T=$(cat /sys/class/power_supply/battery/temp 2>/dev/null || echo 0)",
       "echo HVX_T=$(cat /sys/class/thermal/thermal_zone30/temp 2>/dev/null || echo 0)",
       'echo "MOUNT_LOG=$(tr "\\n" " " < /mnt/tb710_gpp/status.log 2>/dev/null)"',
       "echo APP_CNT=$(wc -l < /mnt/tb710_gpp/gpp_app_list 2>/dev/null || echo 0)",
-      'echo "LIVE_PROPS=en=$(getprop vendor.gpp.frc.enable) fac=$(getprop vendor.gpp.frc.interp.factor) res=$(getprop vendor.gpp.maxw)x$(getprop vendor.gpp.maxh) sgsr=$(getprop vendor.gpp.sgsr.enable) dyn=$(getprop vendor.gpp.dynamic.settings.enable) mbi=$(getprop debug.vpp.frc.game.ext.mbi)"',
-      "echo __GLOBAL_BEGIN__",
-      `cat ${CFG_DIR}/global.conf 2>/dev/null || true`,
-      "echo __GLOBAL_END__",
-      "echo __PERAPP_BEGIN__",
-      `cat ${CFG_DIR}/per_app.conf 2>/dev/null || true`,
-      "echo __PERAPP_END__",
-      "echo __WL_BEGIN__",
-      `cat ${CFG_DIR}/game_whitelist.txt 2>/dev/null || true`,
-      "echo __WL_END__",
-      "echo __BRIDGE_BEGIN__",
-      "cat /data/user/0/com.hihonor.gameassistant/files/tb710_gpp_bridge.conf 2>/dev/null || true",
-      "echo __BRIDGE_END__",
-      "echo __GLOG_BEGIN__",
-      "tail -n 18 /mnt/tb710_gpp/guard.log 2>/dev/null || true",
-      "echo __GLOG_END__"
+      'echo "LIVE_PROPS=en=$(getprop vendor.gpp.frc.enable) fac=$(getprop vendor.gpp.frc.interp.factor) res=$(getprop vendor.gpp.maxw)x$(getprop vendor.gpp.maxh) sgsr=$(getprop vendor.gpp.sgsr.enable) hdr=$(getprop vendor.gpp.hdr.enable) dyn=$(getprop vendor.gpp.dynamic.settings.enable)"',
+      "echo VPP_AIS=$(settings get global tb710_vpp_ais_enable 2>/dev/null || echo 1)",
+      "echo VPP_FRC=$(settings get global tb710_vpp_frc_enable 2>/dev/null || echo 1)",
+      "echo VPP_INTERP=$(settings get global tb710_vpp_frc_interp 2>/dev/null || echo 2X)",
+      "echo VPP_LEVEL=$(settings get global tb710_vpp_frc_level 2>/dev/null || echo HIGH)",
+      "echo VPP_A60=$(settings get global tb710_vpp_allow_60_frc 2>/dev/null || echo 0)",
+      "echo VPP_DEMO=$(settings get global tb710_vpp_demo_split 2>/dev/null || echo 0)",
+      "echo VPP_SCOPE=$(settings get global tb710_vpp_scope_mode 2>/dev/null || echo whitelist)",
+      "echo VPP_TEMP=$(settings get global tb710_vpp_temp_limit 2>/dev/null || echo 45)",
+      "echo VPP_WL=$(settings get global tb710_vpp_whitelist 2>/dev/null || true)",
+      "echo __LSP_BEGIN__",
+      `${MOD_DIR}/bin/tb710_lsp_scope --dump /data/adb/lspd/config/modules_config.db com.tb710.gppbridge 2>/dev/null || true`,
+      "echo __LSP_END__",
+      "echo __GLOBAL_BEGIN__", `cat ${CFG_DIR}/global.conf 2>/dev/null || true`, "echo __GLOBAL_END__",
+      "echo __PERAPP_BEGIN__", `cat ${CFG_DIR}/per_app.conf 2>/dev/null || true`, "echo __PERAPP_END__",
+      "echo __WL_BEGIN__", `cat ${CFG_DIR}/game_whitelist.txt 2>/dev/null || true`, "echo __WL_END__",
+      "echo __BRIDGE_BEGIN__", "cat /data/user/0/com.hihonor.gameassistant/files/tb710_gpp_bridge.conf 2>/dev/null || true", "echo __BRIDGE_END__",
+      "echo __GLOG_BEGIN__", "tail -n 18 /mnt/tb710_gpp/guard.log 2>/dev/null || true", "echo __GLOG_END__",
+      "echo __VLOG_BEGIN__", "logcat -d -v time -s TB710VppBridge:I 2>/dev/null | tail -n 40 || true", "echo __VLOG_END__"
     ].join("\n");
 
     const r = await exec(probe);
     if (seq !== dashReqSeq) return;
-
     if (r.errno !== 0 && !r.stdout) {
       document.getElementById("valEngine").textContent = "预览模式";
-      updateGlobalUI();
-      renderPerAppList();
+      updateGlobalUI(); updateVppUI(); renderPerAppList();
       return;
     }
 
     const kv = {};
-    const secs = { global: [], perapp: [], wl: [], bridge: [], glog: [] };
+    const secs = { lsp: [], global: [], perapp: [], wl: [], bridge: [], glog: [], vlog: [] };
     let cur = "kv";
     for (const line of r.stdout.split(/\r?\n/)) {
+      if (line === "__LSP_BEGIN__") { cur = "lsp"; continue; }
+      if (line === "__LSP_END__") { cur = "kv"; continue; }
       if (line === "__GLOBAL_BEGIN__") { cur = "global"; continue; }
       if (line === "__GLOBAL_END__") { cur = "kv"; continue; }
       if (line === "__PERAPP_BEGIN__") { cur = "perapp"; continue; }
@@ -961,6 +1087,8 @@
       if (line === "__BRIDGE_END__") { cur = "kv"; continue; }
       if (line === "__GLOG_BEGIN__") { cur = "glog"; continue; }
       if (line === "__GLOG_END__") { cur = "kv"; continue; }
+      if (line === "__VLOG_BEGIN__") { cur = "vlog"; continue; }
+      if (line === "__VLOG_END__") { cur = "kv"; continue; }
       if (cur !== "kv") { secs[cur].push(line); continue; }
       const eq = line.indexOf("=");
       if (eq > 0) kv[line.slice(0, eq).trim()] = line.slice(eq + 1).trim();
@@ -970,7 +1098,7 @@
     const gppPid = (kv.GPP_PID || "").trim();
     setDot("dotEngine", act && gppPid ? "dot-green" : (act ? "dot-amber" : "dot-red"));
     document.getElementById("valEngine").textContent = act ? (gppPid ? "运行中" : "已就绪") : "未激活";
-    document.getElementById("subEngine").textContent = act ? (gppPid ? `gpp PID ${gppPid} · 零注入` : "纯内存挂载正常") : "请重启平板激活";
+    document.getElementById("subEngine").textContent = act ? (gppPid ? `gpp PID ${gppPid} · 零注入` : "纯内存挂载正常") : "请重启激活";
 
     const batRaw = Number(kv.BAT_T || 0);
     const batC = batRaw > 1000 ? batRaw / 1000 : batRaw / 10;
@@ -980,40 +1108,40 @@
     document.getElementById("subTemp").textContent = hvxC > 0 ? ("HVX " + hvxC.toFixed(1) + " °C") : "HVX -- °C";
     setDot("dotTemp", batC >= 45 ? "dot-red" : (batC >= 41 ? "dot-amber" : "dot-green"));
 
-    const brPill = document.getElementById("pillBridge");
-    const brOk = Boolean((kv.BRIDGE_OK || "").trim());
-    brPill.textContent = brOk ? "已安装 (无图标)" : "未安装";
-    brPill.className = "pill " + (brOk ? "pill-ok" : "pill-warn");
-
-    const vidPill = document.getElementById("pillVideoVpp");
-    const vidOk = kv.VPP_VID === "1";
-    vidPill.textContent = vidOk ? "底层已就绪" : "未注册";
-    vidPill.className = "pill " + (vidOk ? "pill-ok" : "pill-muted");
-
     // Parse global.conf
     const gmap = {};
     secs.global.forEach(l => {
-      const s = l.trim();
-      if (!s || s.startsWith("#")) return;
-      const eq = s.indexOf("=");
-      if (eq > 0) gmap[s.slice(0, eq).trim()] = s.slice(eq + 1).trim();
+      const s = l.trim(); if (!s || s.startsWith("#")) return;
+      const eq = s.indexOf("="); if (eq > 0) gmap[s.slice(0, eq).trim()] = s.slice(eq + 1).trim();
     });
-    state.mult = Number(gmap.interp_mult) || 2;
-    if (![1, 2, 3, 4].includes(state.mult)) state.mult = 2;
-    state.baseFps = Number(gmap.base_fps) || 60;
-    if (![30, 45, 60, 72].includes(state.baseFps)) state.baseFps = 60;
+    state.mult = [1, 2, 3, 4].includes(Number(gmap.interp_mult)) ? Number(gmap.interp_mult) : 2;
+    state.baseFps = [30, 45, 60, 72].includes(Number(gmap.base_fps)) ? Number(gmap.base_fps) : 60;
     const tw = Number(gmap.target_w || 2560), th = Number(gmap.target_h || 1600);
-    if (tw === 0 || th === 0) state.res = "native";
-    else if (RES_DESC[`${tw}x${th}`]) state.res = `${tw}x${th}`;
-    else state.res = "2560x1600";
-    state.sgsr = ["0", "1", "2"].includes(gmap.sgsr_mode) ? gmap.sgsr_mode : "2";
+    state.res = (tw === 0 || th === 0) ? "native" : (RES_DESC[`${tw}x${th}`] ? `${tw}x${th}` : "2560x1600");
+    state.sgsr = ["0", "1", "2", "3"].includes(gmap.sgsr_mode) ? gmap.sgsr_mode : "2";
+    state.hdr = ["0", "1", "2", "3", "4"].includes(gmap.hdr_mode) ? gmap.hdr_mode : "0";
     updateGlobalUI();
+
+    // Parse VPP settings
+    vpp.ready = kv.VPP_VID === "1";
+    vpp.ais = kv.VPP_AIS !== "0";
+    vpp.frc = kv.VPP_FRC !== "0";
+    vpp.interp = ["2X", "3X", "4X"].includes(kv.VPP_INTERP) ? kv.VPP_INTERP : "2X";
+    vpp.level = ["LOW", "MEDIUM", "HIGH"].includes(kv.VPP_LEVEL) ? kv.VPP_LEVEL : "HIGH";
+    vpp.allow60 = kv.VPP_A60 === "1";
+    vpp.demo = kv.VPP_DEMO === "1";
+    vpp.scope = kv.VPP_SCOPE === "all" ? "all" : "whitelist";
+    vpp.tempLimit = ["0", "42", "45", "48"].includes(kv.VPP_TEMP) ? kv.VPP_TEMP : "45";
+    vpp.wlSet = new Set();
+    const wlStr = (kv.VPP_WL && kv.VPP_WL !== "null") ? kv.VPP_WL : PRESET_VPP_APPS.map(x => x.pkg).join(",");
+    wlStr.split(",").map(s => s.trim()).filter(s => PKG_RE.test(s)).forEach(s => vpp.wlSet.add(s));
+    updateVppUI();
+    renderVppLogs(secs.vlog);
 
     // Parse per_app.conf
     state.perApp = [];
     secs.perapp.forEach(l => {
-      const s = l.trim();
-      if (!s || s.startsWith("#")) return;
+      const s = l.trim(); if (!s || s.startsWith("#")) return;
       const parts = s.split("|");
       if (parts.length >= 6 && PKG_RE.test(parts[0])) {
         state.perApp.push({
@@ -1022,8 +1150,8 @@
           sr: parts[2] === "0" ? "0" : "1",
           mult: ["0", "1", "2", "3", "4"].includes(parts[3]) ? parts[3] : "0",
           res: ["0", "native", "2240x1400", "2560x1600", "3200x2000"].includes(parts[4]) ? parts[4] : "0",
-          sgsr: ["-1", "0", "1", "2"].includes(parts[5]) ? parts[5] : "-1",
-          hdr: parts[6] === "1" ? "1" : "0"
+          sgsr: ["-1", "0", "1", "2", "3"].includes(parts[5]) ? parts[5] : "-1",
+          hdr: ["-1", "0", "1", "2", "3", "4"].includes(parts[6]) ? parts[6] : "-1"
         });
       }
     });
@@ -1033,11 +1161,14 @@
     document.getElementById("wlInput").value = wlRaw || CURATED_WL;
 
     // Telemetry
+    const lspScopes = secs.lsp.filter(x => x.startsWith("SCOPE=")).length;
+    const lspHeader = secs.lsp.find(x => x.startsWith("SCHEMA=")) || "未同步";
     document.getElementById("kvMount").textContent = kv.MOUNT_LOG || "无日志";
     document.getElementById("kvPids").textContent = `gpp=${kv.GPP_PID || "-"} · vpp=${kv.VPP_PID || "-"} · guard=${kv.GRD_PID || "-"}`;
     document.getElementById("kvProps").textContent = kv.LIVE_PROPS || "--";
+    document.getElementById("kvLsp").textContent = `${lspHeader} · 已锁定 ${lspScopes} 项（游戏管家+视频，0 游戏）`;
     const brLines = secs.bridge.filter(x => x && !x.startsWith("#") && !x.startsWith("updated_ms="));
-    document.getElementById("kvBridge").textContent = brLines.length ? brLines.join(" | ") : "尚未通过侧边栏操作";
+    document.getElementById("kvBridge").textContent = brLines.length ? brLines.join(" | ") : "尚未通过侧边栏/浮窗操作";
     document.getElementById("kvAppCnt").textContent = `${(kv.APP_CNT || "0").trim()} 款游戏已挂载`;
     document.getElementById("guardLogBox").textContent = secs.glog.filter(Boolean).join("\n") || "(暂无日志)";
 
@@ -1049,121 +1180,151 @@
     btn.addEventListener("click", () => {
       document.querySelectorAll("#mainNav .seg-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      const tab = btn.dataset.tab;
-      document.querySelectorAll(".tab-panel").forEach(p => {
-        p.classList.toggle("active", p.id === "tab-" + tab);
-      });
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + btn.dataset.tab));
     });
   });
 
   document.getElementById("btnRefresh").addEventListener("click", () => refreshDashboard(false));
 
-  // Tab 1 分段按钮绑定
+  // Tab 1 绑定
+  document.querySelectorAll("#segHdr .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.hdr = btn.dataset.val; updateGlobalUI();
+      saveGlobalConfig("全局游戏 HDR 已热切：" + (HDR_LABELS[state.hdr] || state.hdr));
+    });
+  });
   document.querySelectorAll("#segMult .seg-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      state.mult = Number(btn.dataset.val);
-      updateGlobalUI();
+      state.mult = Number(btn.dataset.val); updateGlobalUI();
       saveGlobalConfig(`全局插帧倍率已切至 ${state.mult}×`);
     });
   });
-
   document.querySelectorAll("#segBaseFps .seg-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      state.baseFps = Number(btn.dataset.val);
-      updateGlobalUI();
+      state.baseFps = Number(btn.dataset.val); updateGlobalUI();
       saveGlobalConfig(`原生帧率参考已设为 ${state.baseFps} FPS`);
     });
   });
-
   document.querySelectorAll("#segRes .seg-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      state.res = btn.dataset.val;
-      updateGlobalUI();
-      saveGlobalConfig("目标分辨率已设为 " + (state.res === "native" ? "原生 1:1" : state.res) + "（重进游戏生效）");
+      state.res = btn.dataset.val; updateGlobalUI();
+      saveGlobalConfig("目标分辨率已设为 " + (state.res === "native" ? "原生 1:1" : state.res));
     });
   });
-
   document.querySelectorAll("#segSgsr .seg-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      state.sgsr = btn.dataset.val;
-      updateGlobalUI();
+      state.sgsr = btn.dataset.val; updateGlobalUI();
       saveGlobalConfig("SGSR 锐化已热切为：" + (SGSR_LABELS[state.sgsr] || state.sgsr));
     });
   });
-
-  // 一键甜点组合
   document.querySelectorAll(".preset-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       state.mult = Number(btn.dataset.mult);
       state.baseFps = Number(btn.dataset.base);
       state.res = btn.dataset.res;
       state.sgsr = btn.dataset.sgsr;
+      state.hdr = btn.dataset.hdr || "0";
       updateGlobalUI();
-      saveGlobalConfig(`已套用组合：${state.res} + ${state.mult}× + SGSR ${SGSR_LABELS[state.sgsr]}`);
+      saveGlobalConfig(`已套用组合：${state.res} + ${state.mult}× + HDR ${HDR_LABELS[state.hdr]}`);
     });
   });
 
-  // Tab 2 扫描本机已装第三方应用/游戏
+  // Tab 2 视频 VPP 绑定
+  document.getElementById("swVppAis").addEventListener("change", (e) => {
+    vpp.ais = e.target.checked; updateVppUI();
+    saveVppSetting("tb710_vpp_ais_enable", vpp.ais ? 1 : 0, vpp.ais ? "视频 AI 超分 AIS 2× 已开启" : "视频 AI 超分已关闭");
+  });
+  document.getElementById("swVppFrc").addEventListener("change", (e) => {
+    vpp.frc = e.target.checked; updateVppUI();
+    saveVppSetting("tb710_vpp_frc_enable", vpp.frc ? 1 : 0, vpp.frc ? "视频光流插帧 FRC 已开启" : "视频光流插帧已关闭");
+  });
+  document.getElementById("swVppAllow60").addEventListener("change", (e) => {
+    vpp.allow60 = e.target.checked;
+    saveVppSetting("tb710_vpp_allow_60_frc", vpp.allow60 ? 1 : 0, vpp.allow60 ? "已允许 60→120fps 视频补帧" : "已恢复仅 45fps 以下补帧");
+  });
+  document.getElementById("swVppDemo").addEventListener("change", (e) => {
+    vpp.demo = e.target.checked;
+    saveVppSetting("tb710_vpp_demo_split", vpp.demo ? 1 : 0, vpp.demo ? "已开启 50/50 硬件分屏对比（重新播视频生效）" : "已关闭分屏对比");
+  });
+  document.querySelectorAll("#segVppInterp .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      vpp.interp = btn.dataset.val; updateVppUI();
+      saveVppSetting("tb710_vpp_frc_interp", vpp.interp, `视频插帧倍率已设为 ${vpp.interp}`);
+    });
+  });
+  document.querySelectorAll("#segVppLevel .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      vpp.level = btn.dataset.val; updateVppUI();
+      saveVppSetting("tb710_vpp_frc_level", vpp.level, `光流强度已设为 ${vpp.level}`);
+    });
+  });
+  document.querySelectorAll("#segVppTemp .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      vpp.tempLimit = btn.dataset.val; updateVppUI();
+      saveVppSetting("tb710_vpp_temp_limit", vpp.tempLimit, vpp.tempLimit === "0" ? "已关闭视频温控熔断" : `视频温控熔断设为 ${vpp.tempLimit} °C`);
+    });
+  });
+  document.querySelectorAll("#segVppScope .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      vpp.scope = btn.dataset.val; updateVppUI();
+      saveVppSetting("tb710_vpp_scope_mode", vpp.scope, vpp.scope === "all" ? "视频 VPP 切为全局模式" : "视频 VPP 切为白名单模式");
+    });
+  });
+  document.getElementById("btnAddVppPkg").addEventListener("click", () => {
+    const inp = document.getElementById("inpCustomVppPkg");
+    const pkg = (inp.value || "").trim();
+    if (!PKG_RE.test(pkg)) { toast("包名格式非法，例如 org.videolan.vlc"); return; }
+    vpp.wlSet.add(pkg); inp.value = ""; renderVppApps();
+    saveVppWhitelist(`已添加 ${pkg} 并同步 LSPosed 作用域`);
+  });
+  document.getElementById("btnClearVppLog").addEventListener("click", () => {
+    enqueueWrite("已清空视频命中日志", "logcat -c", () => renderVppLogs([]));
+  });
+
+  // Tab 3 绑定
   document.getElementById("btnScanGames").addEventListener("click", async () => {
     toast("正在扫描本机已安装应用...");
     const r = await exec("pm list packages -3 2>/dev/null | sed 's/^package://' | sort");
-    if (r.errno !== 0 || !r.stdout) {
-      toast("扫描失败，请手动输入包名");
-      return;
-    }
+    if (r.errno !== 0 || !r.stdout) { toast("扫描失败，请手动输入包名"); return; }
     const pkgs = r.stdout.split(/\r?\n/).map(s => s.trim()).filter(s => PKG_RE.test(s));
     const sel = document.getElementById("selInstalledPkg");
     sel.innerHTML = '<option value="">-- 选择已装包名 (' + pkgs.length + ' 个) --</option>';
-    // 优先把常见游戏排在前面
     pkgs.sort((a, b) => (GAME_LABELS[b] ? 1 : 0) - (GAME_LABELS[a] ? 1 : 0) || a.localeCompare(b));
     pkgs.forEach(p => {
       const o = document.createElement("option");
-      o.value = p;
-      o.textContent = GAME_LABELS[p] ? `${GAME_LABELS[p]} (${p})` : p;
+      o.value = p; o.textContent = GAME_LABELS[p] ? `${GAME_LABELS[p]} (${p})` : p;
       sel.appendChild(o);
     });
     toast(`已扫描 ${pkgs.length} 个第三方包`);
   });
-
   document.getElementById("selInstalledPkg").addEventListener("change", (e) => {
     if (e.target.value) document.getElementById("inpPerAppPkg").value = e.target.value;
   });
-
   document.getElementById("btnAddPerApp").addEventListener("click", () => {
     const inp = document.getElementById("inpPerAppPkg");
     const pkg = (inp.value || "").trim();
-    if (!PKG_RE.test(pkg)) {
-      toast("包名格式非法，例如 com.miHoYo.Yuanshen");
-      return;
-    }
-    if (state.perApp.some(x => x.pkg === pkg)) {
-      toast("该游戏已在独立覆盖列表中");
-      return;
-    }
-    state.perApp.unshift({ pkg, frc: "1", sr: "1", mult: "0", res: "0", sgsr: "-1", hdr: "0" });
-    inp.value = "";
-    renderPerAppList();
+    if (!PKG_RE.test(pkg)) { toast("包名格式非法，例如 com.miHoYo.Yuanshen"); return; }
+    if (state.perApp.some(x => x.pkg === pkg)) { toast("该游戏已在独立覆盖列表中"); return; }
+    state.perApp.unshift({ pkg, frc: "1", sr: "1", mult: "0", res: "0", sgsr: "-1", hdr: "-1" });
+    inp.value = ""; renderPerAppList();
     savePerAppConfig("已添加 " + (GAME_LABELS[pkg] || pkg) + " 独立控制");
   });
-
   document.getElementById("btnRestoreWl").addEventListener("click", () => {
     document.getElementById("wlInput").value = CURATED_WL;
     toast("已填入精选 60 帧名单，请点「保存名单」生效");
   });
-
   document.getElementById("btnSaveWl").addEventListener("click", () => {
     const raw = document.getElementById("wlInput").value || "";
     const lines = raw.split(/\r?\n/).map(x => x.trim()).filter(x => x && (x.startsWith("#") || PKG_RE.test(x)));
-    if (!lines.length) {
-      toast("白名单为空或格式非法");
-      return;
-    }
+    if (!lines.length) { toast("白名单为空或格式非法"); return; }
     const b64 = btoa(unescape(encodeURIComponent(lines.join("\n") + "\n")));
-    const cmd = `mkdir -p ${CFG_DIR} && echo "${b64}" | base64 -d > ${CFG_DIR}/game_whitelist.txt && chmod 0644 ${CFG_DIR}/game_whitelist.txt`;
-    enqueueWrite("名单已保存，守护将在无游戏时自动同步生效", cmd, () => refreshDashboard(true));
+    enqueueWrite("名单已保存，守护将在无游戏时自动同步",
+      `mkdir -p ${CFG_DIR} && echo "${b64}" | base64 -d > ${CFG_DIR}/game_whitelist.txt && chmod 0644 ${CFG_DIR}/game_whitelist.txt`,
+      () => refreshDashboard(true));
   });
 
   updateGlobalUI();
+  updateVppUI();
   renderPerAppList();
   refreshDashboard(true);
 })();

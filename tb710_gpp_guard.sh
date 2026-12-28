@@ -1,9 +1,9 @@
 #!/system/bin/sh
-# TB710FU MagicOS 10 GPP + SGSR Safe Sync Guard (v1.0)
+# TB710FU MagicOS 10 GPP + SGSR + Perceptual Game HDR Safe Sync Guard (v1.1.0)
 # - External user-facing multiplier: 1=1x(OFF), 2=2x, 3=3x, 4=4x
 # - Internal Qualcomm enum mapping:  0=1x(OFF), 1=2x, 2=3x, 3=4x
-# - Supports 1-second hot-switch for BOTH G-FRC (120<->60fps) AND SGSR sharpness mid-game!
-# - Supports global defaults + per-app exact overrides (/data/adb/tb710_gpp_enhance/per_app.conf)
+# - Supports 1-second hot-switch for G-FRC (1x/2x/3x/4x), SGSR sharpness (0..4), AND Game HDR (0..4)!
+# - Supports standalone HDR (even when FRC=0 and SR=0) via lightweight 1x+native+SGSR=0 passthrough!
 # - Always locks debug.vpp.frc.game.ext.mbi=0 & vendor.gpp.frc.upscale.ratio=0
 
 cd /
@@ -25,7 +25,6 @@ echo $$ > "$PIDFILE"
 
 log() {
     echo "$(date '+%H:%M:%S') [GUARD] $*" >> "$LOG"
-    # Keep guard.log bounded (< 300 lines) in tmpfs
     _lines=$(wc -l < "$LOG" 2>/dev/null || echo 0)
     if [ "$_lines" -gt 320 ]; then
         tail -n 200 "$LOG" > "$LOG.tmp" 2>/dev/null && mv -f "$LOG.tmp" "$LOG"
@@ -47,27 +46,28 @@ mult_to_qcom_factor() {
     esac
 }
 
-# Read per-app override line: pkg|frc|sr|mult|res|sgsr|hdr
 get_per_app_line() {
     [ -f "$PER_APP_CONF" ] || return 1
     grep "^${1}|" "$PER_APP_CONF" 2>/dev/null | tail -n 1 | tr -d '\r'
 }
 
-# Resolve effective settings for a given pkg (outputs: EFF_FRC EFF_SR EFF_MULT EFF_W EFF_H EFF_SGSR)
+# Resolve effective settings for a given pkg:
+# Outputs: EFF_FRC EFF_SR EFF_MULT EFF_W EFF_H EFF_SGSR EFF_HDR
 resolve_pkg_settings() {
     _pkg="$1"
     _gw=$(get_kv "$GLOBAL_CONF" "target_w" "2560")
     _gh=$(get_kv "$GLOBAL_CONF" "target_h" "1600")
     _gsgsr=$(get_kv "$GLOBAL_CONF" "sgsr_mode" "2")
     _gmult=$(get_kv "$GLOBAL_CONF" "interp_mult" "2")
+    _ghdr=$(get_kv "$GLOBAL_CONF" "hdr_mode" "0")
 
-    # Start from global defaults
     EFF_FRC="1"
     EFF_SR="1"
     EFF_MULT="$_gmult"
     EFF_W="$_gw"
     EFF_H="$_gh"
     EFF_SGSR="$_gsgsr"
+    EFF_HDR="$_ghdr"
 
     # Layer 1: per_app.conf overrides (WebUI exact per-game tuning)
     _line=$(get_per_app_line "$_pkg" || true)
@@ -77,6 +77,7 @@ resolve_pkg_settings() {
         _p_mult=$(echo "$_line" | cut -d'|' -f4)
         _p_res=$(echo "$_line" | cut -d'|' -f5)
         _p_sgsr=$(echo "$_line" | cut -d'|' -f6)
+        _p_hdr=$(echo "$_line" | cut -d'|' -f7)
         [ "$_p_frc" = "0" ] || [ "$_p_frc" = "1" ] && EFF_FRC="$_p_frc"
         [ "$_p_sr" = "0" ] || [ "$_p_sr" = "1" ] && EFF_SR="$_p_sr"
         case "$_p_mult" in
@@ -89,16 +90,39 @@ resolve_pkg_settings() {
             3200x2000) EFF_W="3200"; EFF_H="2000" ;;
         esac
         case "$_p_sgsr" in
-            0|1|2) EFF_SGSR="$_p_sgsr" ;;
+            0|1|2|3|4) EFF_SGSR="$_p_sgsr" ;;
+        esac
+        case "$_p_hdr" in
+            0|1|2|3|4) EFF_HDR="$_p_hdr" ;;
         esac
     fi
 
-    # Layer 2: Honor GameAssistant sidebar live toggle (highest live priority for frc/sr on/off)
+    # Layer 2: Honor GameAssistant sidebar & in-game 3-Tab Overlay Panel (highest live priority)
     if [ -f "$BRIDGE_CONF" ]; then
         _b_frc=$(get_kv "$BRIDGE_CONF" "frc.$_pkg" "")
         _b_sr=$(get_kv "$BRIDGE_CONF" "sr.$_pkg" "")
+        _b_mult=$(get_kv "$BRIDGE_CONF" "mult.$_pkg" "")
+        _b_sgsr=$(get_kv "$BRIDGE_CONF" "sgsr.$_pkg" "")
+        _b_res=$(get_kv "$BRIDGE_CONF" "res.$_pkg" "")
+        _b_hdr=$(get_kv "$BRIDGE_CONF" "hdr.$_pkg" "")
+
         [ "$_b_frc" = "0" ] || [ "$_b_frc" = "1" ] && EFF_FRC="$_b_frc"
         [ "$_b_sr" = "0" ] || [ "$_b_sr" = "1" ] && EFF_SR="$_b_sr"
+        case "$_b_mult" in
+            1|2|3|4) EFF_MULT="$_b_mult" ;;
+        esac
+        case "$_b_sgsr" in
+            0|1|2|3|4) EFF_SGSR="$_b_sgsr" ;;
+        esac
+        case "$_b_res" in
+            native) EFF_W="0"; EFF_H="0" ;;
+            2240x1400) EFF_W="2240"; EFF_H="1400" ;;
+            2560x1600) EFF_W="2560"; EFF_H="1600" ;;
+            3200x2000) EFF_W="3200"; EFF_H="2000" ;;
+        esac
+        case "$_b_hdr" in
+            0|1|2|3|4) EFF_HDR="$_b_hdr" ;;
+        esac
     fi
 }
 
@@ -107,7 +131,8 @@ collect_all_tracked_pkgs() {
         [ -f "$APP_LIST" ] && cat "$APP_LIST" 2>/dev/null
         [ -f "$WL_FILE" ] && grep -v '^[[:space:]]*#' "$WL_FILE" 2>/dev/null
         [ -f "$PER_APP_CONF" ] && grep -v '^[[:space:]]*#' "$PER_APP_CONF" 2>/dev/null | cut -d'|' -f1
-        [ -f "$BRIDGE_CONF" ] && grep -E "^(frc|sr)\." "$BRIDGE_CONF" 2>/dev/null | sed 's/^frc\.//; s/^sr\.//; s/=.*//'
+        [ -f "$BRIDGE_CONF" ] && grep -E "^(frc|sr|hdr|mult|sgsr|res)\." "$BRIDGE_CONF" 2>/dev/null \
+            | sed 's/^[a-z]*\.//; s/=.*//'
     } | tr -d '\r' | grep -E '^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$' | sort -u
 }
 
@@ -129,7 +154,7 @@ calc_struct_sig() {
         echo "---2---"
         cat "$WL_FILE" 2>/dev/null
         echo "---3---"
-        grep -E "^(frc|sr)\.|^last_pkg=" "$BRIDGE_CONF" 2>/dev/null | sort
+        grep -E "^(frc|sr|hdr|mult|sgsr|res)\.|^last_pkg=" "$BRIDGE_CONF" 2>/dev/null | sort
     } | md5sum | cut -d' ' -f1
 }
 
@@ -148,7 +173,15 @@ apply_live_hot_switches() {
         log "Hot-switched SGSR -> $_want_sgsr for running $_rpkg"
     fi
 
-    # (b) Hot-switch G-FRC interp.factor via dynamic.settings (next 10 frames, ZERO restart!)
+    # (b) Hot-switch Perceptual Game HDR (next 30 frames, ZERO restart!)
+    _want_hdr="$EFF_HDR"
+    [ -z "$_want_hdr" ] && _want_hdr="0"
+    if [ "$(getprop vendor.gpp.hdr.enable)" != "$_want_hdr" ]; then
+        setprop vendor.gpp.hdr.enable "$_want_hdr"
+        log "Hot-switched HDR -> $_want_hdr for running $_rpkg"
+    fi
+
+    # (c) Hot-switch G-FRC interp.factor via dynamic.settings (next 10 frames, ZERO restart!)
     if [ "$EFF_FRC" = "1" ]; then
         _want_qfac=$(mult_to_qcom_factor "$EFF_MULT")
         _disp="${EFF_MULT}x"
@@ -170,7 +203,7 @@ LAST_RUN_PKG=""
 PENDING=1
 IDLE_STREAK=0
 
-log "Guard v1.0 started (pid=$$)"
+log "Guard v1.1.0 started (pid=$$)"
 
 while true; do
     sleep 1
@@ -178,7 +211,6 @@ while true; do
     RAW_SIG=$(md5sum "$GLOBAL_CONF" "$PER_APP_CONF" "$WL_FILE" "$BRIDGE_CONF" 2>/dev/null | tr '\n' ' ')
     RUN_PKG=$(find_running_tracked_game || true)
 
-    # Detect game start or config change while a game is running -> instant hot-switches
     if [ "$RAW_SIG" != "$LAST_RAW_SIG" ]; then
         LAST_RAW_SIG="$RAW_SIG"
         if [ -n "$RUN_PKG" ]; then
@@ -190,7 +222,6 @@ while true; do
             IDLE_STREAK=0
         fi
     elif [ -n "$RUN_PKG" ] && [ "$RUN_PKG" != "$LAST_RUN_PKG" ]; then
-        # A different tracked game just launched -> immediately sync its per-app/global hot props
         apply_live_hot_switches "$RUN_PKG"
     fi
     LAST_RUN_PKG="$RUN_PKG"
@@ -201,19 +232,18 @@ while true; do
             continue
         fi
 
-        # 2s consecutive idle debounce to avoid launch race
         IDLE_STREAK=$((IDLE_STREAK + 1))
         if [ "$IDLE_STREAK" -lt 2 ]; then
             continue
         fi
 
-        # Build active gpp_app_list: all whitelisted + per-app + sidebar packages with frc=1 or sr=1
+        # Active if FRC=1 OR SR=1 OR HDR!=0 (standalone HDR supported!)
         NEW_LIST="$TMP_ROOT/gpp_app_list.new"
         : > "$NEW_LIST"
         ACTIVE_CNT=0
         for p in $(collect_all_tracked_pkgs); do
             resolve_pkg_settings "$p"
-            if [ "$EFF_FRC" = "1" ] || [ "$EFF_SR" = "1" ]; then
+            if [ "$EFF_FRC" = "1" ] || [ "$EFF_SR" = "1" ] || [ "$EFF_HDR" != "0" ]; then
                 echo "$p" >> "$NEW_LIST"
                 ACTIVE_CNT=$((ACTIVE_CNT + 1))
             fi
@@ -228,7 +258,6 @@ while true; do
         fi
         rm -f "$NEW_LIST"
 
-        # Determine target pkg for baseline props (prefer last_pkg from sidebar, else global)
         L_PKG=$(get_kv "$BRIDGE_CONF" "last_pkg" "")
         if [ -n "$L_PKG" ]; then
             resolve_pkg_settings "$L_PKG"
@@ -237,10 +266,8 @@ while true; do
         fi
         MFPS=$(get_kv "$GLOBAL_CONF" "maxfps" "120")
         [ -z "$MFPS" ] && MFPS="120"
-        # Ensure maxfps >= 120 when interpolating at 2x/3x/4x so VPP never starves
         [ "$MFPS" -lt 60 ] 2>/dev/null && MFPS="120"
 
-        # Final race guard right before touching service
         if [ -n "$(find_running_tracked_game || true)" ]; then
             IDLE_STREAK=0
             continue
@@ -254,6 +281,7 @@ while true; do
             setprop vendor.gpp.frc.enable 0x11
             setprop vendor.gpp.create_frc_extension 0
             setprop vendor.gpp.sgsr.enable 0
+            setprop vendor.gpp.hdr.enable 0
             log "Applied SAFE-IDLE (0 active games), gppservice stopped"
         else
             setprop vendor.gpp.usecase 0
@@ -271,6 +299,8 @@ while true; do
                 setprop vendor.gpp.maxh 0
                 setprop vendor.gpp.sgsr.enable 0
             fi
+
+            setprop vendor.gpp.hdr.enable "${EFF_HDR:-0}"
 
             if [ "$EFF_FRC" = "1" ]; then
                 QCOM_FAC=$(mult_to_qcom_factor "$EFF_MULT")
@@ -290,7 +320,7 @@ while true; do
                 RTAG="hot-props"
             fi
 
-            log "Applied ACTIVE (${ACTIVE_CNT} games, ${RTAG}, res=${EFF_W}x${EFF_H}, display=${EFF_DISP}, qfac=${QCOM_FAC}, sgsr=${EFF_SGSR}, maxfps=${MFPS})"
+            log "Applied ACTIVE (${ACTIVE_CNT} games, ${RTAG}, res=${EFF_W}x${EFF_H}, display=${EFF_DISP}, qfac=${QCOM_FAC}, sgsr=${EFF_SGSR}, hdr=${EFF_HDR:-0}, maxfps=${MFPS})"
         fi
 
         APPLIED_STRUCT_SIG=$(calc_struct_sig)

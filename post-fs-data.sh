@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# TB710FU MagicOS 10 GPP + SGSR Enhance (v1.0) - post-fs-data.sh
+# TB710FU MagicOS 10 GPP + SGSR + HDR + VPP Enhance (v1.1.0) - post-fs-data.sh
 # 严格零 sleep、单一纯内存 tmpfs (/mnt/tb710_gpp) 单文件 bind-mount、现场原厂字节严格校验热补丁、
 # 绝不写 persist.*、绝不改动任何系统分区、绝不触碰主线模块 tb710_magicos10_aio。
 
@@ -29,7 +29,6 @@ log() {
 }
 log "start=$(date +%s 2>/dev/null || echo 0)"
 
-# 严格校验原厂 4 字节后原位写入并回读验证
 patch_4b() {
     _file="$1"
     _off="$2"
@@ -77,7 +76,7 @@ else
 fi
 
 # ==================================================================
-# 2. /vendor/etc/configstore/vpp.configstore.xml (保留原厂 <CapabilityStore> 结构)
+# 2. /vendor/etc/configstore/vpp.configstore.xml
 # ==================================================================
 OK_VPP_XML=0
 SRC_VPP_XML=/vendor/etc/configstore/vpp.configstore.xml
@@ -109,7 +108,7 @@ else
 fi
 
 # ==================================================================
-# 3. /vendor/etc/media_pineapple/video_system_specs.json (为视频 VPP 补帧注册 libqc2vppfilter.so)
+# 3. /vendor/etc/media_pineapple/video_system_specs.json (注册 libqc2vppfilter.so)
 # ==================================================================
 OK_VPP_JSON=0
 SRC_JSON=/vendor/etc/media_pineapple/video_system_specs.json
@@ -156,11 +155,7 @@ else
 fi
 
 # ==================================================================
-# 4. /system_ext/lib64/libgppvppgfrcplussession.so
-#    现场严格校验 16 处原厂 ARM64 指令并热补丁：
-#      - 2 处 G-FRC 核心 (mode=2, latency=0)
-#      - 9 处分辨率缩放门禁放行 (> 改 !=，支持 2.2K/2.5K/3.2K 上采样)
-#      - 5 处动态热切 (usecase=0 启用 dynamic.settings + 排雷 mUseExtMbi=0 + 修复 configVppFrc 段乱序)
+# 4. /system_ext/lib64/libgppvppgfrcplussession.so (16 处 ARM64 校验热补丁)
 # ==================================================================
 OK_SESS=0
 SRC_SESS=/system_ext/lib64/libgppvppgfrcplussession.so
@@ -204,7 +199,7 @@ else
 fi
 
 # ==================================================================
-# 5. /system_ext/lib64/libMotionEngine.so (17 KB 自研单 Pass SGSR v1 GLES3.2 引擎)
+# 5. /system_ext/lib64/libMotionEngine.so (20 KB 单 Pass SGSR v1 + Game HDR 引擎)
 # ==================================================================
 OK_SGSR=0
 SRC_ME=/system_ext/lib64/libMotionEngine.so
@@ -216,12 +211,12 @@ if [ -f "$SRC_ME" ] && [ -f "$MODDIR/bin/libMotionEngine.so" ]; then
     chcon u:object_r:system_lib_file:s0 "$DST_ME" 2>/dev/null || true
     if mount --bind "$DST_ME" "$SRC_ME" 2>/dev/null; then
         OK_SGSR=1
-        log "sgsr_so=ok"
+        log "sgsr_hdr_so=ok"
     else
-        log "sgsr_so=mount_fail"
+        log "sgsr_hdr_so=mount_fail"
     fi
 else
-    log "sgsr_so=missing"
+    log "sgsr_hdr_so=missing"
 fi
 
 # ==================================================================
@@ -268,6 +263,14 @@ if [ -f "$SRC_LIST" ]; then
     fi
 else
     log "app_list=missing"
+fi
+
+# ==================================================================
+# 8. 开机早期同步 LSPosed 自动启用与作用域（零 sleep，早于 lspd 加载配置）
+# ==================================================================
+if [ -x "$MODDIR/tb710_sync_lsp_scope.sh" ]; then
+    _lsp_out=$("$MODDIR/tb710_sync_lsp_scope.sh" "$MODDIR" 2>&1 || true)
+    [ -n "$_lsp_out" ] && log "lsp_sync=$_lsp_out"
 fi
 
 GPP_ACTIVE=0
