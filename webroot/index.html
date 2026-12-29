@@ -1321,7 +1321,7 @@
     // 3. LSPosed 安全作用域
     const lspScopes = d.secs.lsp.filter(x => x.startsWith("SCOPE=")).map(x => x.slice(6));
     const hasGa = lspScopes.includes("com.hihonor.gameassistant");
-    const lspEnabled = d.secs.lsp.some(x => x.includes("enabled=1"));
+    const lspEnabled = d.secs.lsp.some(x => /enabled=1/i.test(x));
     const badGame = lspScopes.find(p => /mihoyo|hoyoverse|kurogame|hypergryph|hottagames|papegames|tmgp\./i.test(p));
     add((hasGa && lspEnabled && !badGame) ? "ok" : "warn",
       "3. LSPosed 激活与零游戏注入作用域",
@@ -1342,8 +1342,8 @@
       () => enqueueWrite("已重新拉起热切守护", `cp -f ${MOD_DIR}/tb710_gpp_guard.sh /mnt/tb710_gpp/tb710_gpp_guard.sh && chmod 0755 /mnt/tb710_gpp/tb710_gpp_guard.sh && nohup /system/bin/sh /mnt/tb710_gpp/tb710_gpp_guard.sh >/dev/null 2>&1 &`, () => runDiagnostics(true)));
 
     // 5. 屏幕刷新率体检（高频用户踩坑！）
-    const peakHz = Number(d.kv.PEAK_HZ || 0);
-    const curHz = Number(d.kv.CUR_HZ || 0);
+    const peakHz = Number(d.kv.PEAK_HZ) || 0;
+    const curHz = Number(d.kv.CUR_HZ) || 0;
     const locked60 = (peakHz > 0 && peakHz <= 65) || (curHz > 0 && curHz <= 65);
     add(locked60 ? "warn" : "ok",
       "5. 屏幕刷新率设置检查",
@@ -1483,7 +1483,7 @@
       "echo LOW_POWER=$(settings get global low_power 2>/dev/null || echo 0)",
       "echo PEAK_HZ=$(settings get system peak_refresh_rate 2>/dev/null | tr -d '\\r' || echo 0)",
       "echo CUR_HZ=$(dumpsys display 2>/dev/null | grep -oE 'fps=[0-9]+\\.[0-9]+' | head -n 1 | cut -d= -f2 || echo 0)",
-      "echo AVC_CNT=$(dmesg 2>/dev/null | grep -iE 'avc:.*(vpp|qc2|hwcodec|gpp|gppbridge|TB710|system_ext)' | grep -v 'qcrosvm\\|qvirtservice' | wc -l | tr -d ' ')",
+      "echo AVC_CNT=$(dmesg 2>/dev/null | grep -iE 'avc:.*(tb710|gppbridge|MotionEngine|libvppcommon|libgppvpp|qc2vpp|video_system_specs)' | grep -Ev 'qcrosvm|qvirtservice|agp_service' | wc -l | tr -d ' ')",
       'echo "QS_TILES=$(settings get secure sysui_qs_tiles 2>/dev/null | tr -d "\\r\\n")"',
       'echo "MOUNT_LOG=$(tr "\\n" " " < /mnt/tb710_gpp/status.log 2>/dev/null)"',
       "echo APP_CNT=$(wc -l < /mnt/tb710_gpp/gpp_app_list 2>/dev/null || echo 0)",
