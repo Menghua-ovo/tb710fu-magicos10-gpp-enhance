@@ -1,4 +1,4 @@
-# TB710FU MagicOS 10 高通原生超分插帧与 HDR/VPP 增强模块 (`v1.1.4`)
+# TB710FU MagicOS 10 高通原生超分插帧与 HDR/VPP 增强模块 (`v1.2.0`)
 
 专为 **联想拯救者 Y700 四代 / TB710FU（SM8650Q `pineapple`，移植 MagicOS 10）** 打造的纯内存系统级画质与帧率增强模块。
 
@@ -7,7 +7,7 @@
 ## 核心特性总览
 
 1. **零游戏进程注入 · 纯硬件并发管线**
-   - **GPU 超分**：自研 22 KB 单 Pass GLES 3.2 `libMotionEngine.so`（Qualcomm SGSR v1 12-tap `textureGather` + 边缘自适应锐化 + UBWC NV12 直出），支持 `原生 1:1 / 2240×1400 / 2560×1600 / 3200×2000`。
+   - **GPU 超分 & 防死锁护航**：自研 29 KB 单 Pass GLES 3.2 `libMotionEngine.so`（Qualcomm SGSR v1 12-tap `textureGather` + 边缘自适应锐化 + UBWC NV12 直出 + 内置 `gpp_teardown_watchdog` 针对 `libgppvppgfrcplussession.so` 无超时 `flushsync/processFlush_l` 的 1200ms 死锁护航），支持 `原生 1:1 / 2240×1400 / 2560×1600 / 3200×2000`。
    - **HTP 硬件插帧**：通过纯内存 `bind-mount` 唤醒高通 Hexagon HTP v75 原生 G-FRC（`libvppcommon.so` `soc_id=696→557` + `libgppvppgfrcplussession.so` 16 处校验热补丁），支持 `1× / 2× / 3× / 4×` 游戏内实时热切。
    - **绝对安全底线**：永不向任何游戏进程注入代码/Hook/LSPosed 作用域；永不改动系统分区；永不写 `persist.*`；全程保持 SELinux **`Enforcing`**。
 
@@ -23,9 +23,11 @@
      - 仅 AIS 2×：`1280×720` → **`2560×1440`**（`60 → 59` 帧）；
      - 仅 FRC 2×：`1280×720@30fps` → **`1280×720@60fps`**（`60 → 114` 帧）；
      - **AIS 2× + FRC 2× 并发**：`1280×720@30fps` → **`2560×1440@60fps`**（`60 → 112` 帧）。
-   - 提示：标准 Android Java `MediaCodec + Surface` 播放器（如 B 站官方、抖音、YouTube、腾讯视频、爱奇艺、MX Player、Chrome/Edge 浏览器等）自动命中；1.5×/2.0× 倍速观看视频时建议下拉控制中心一键点「全局插帧」临时暂停补帧避免超载掉帧；基于 C NDK `AMediaCodec` / ByteBuffer 的播放器（如 `mpv` / `PiliPlus`、`HnAVFoundationPlayer`）将在后续版本评估原生 C++ 侧拦截适配。
-   - 配备系统控制中心快捷磁贴（**`全局插帧`**总闸门 / `视频超分 AIS` / 可选独立 `视频插帧 FRC`）、免权限真实电池温控熔断保护与 KSU WebUI 实时命中日志。
-     - **`全局插帧` 磁贴**：一键 0.35s 零开销热停/恢复运行中游戏 G-FRC（保留 SGSR 超分与 HDR）并自动记忆联动视频 VPP FRC（毫秒级同步磁贴与 WebUI 状态）。
+   - **Java + NDK 双链路全覆盖**：
+     - 标准 Android Java `MediaCodec + Surface` 播放器（如 B 站官方、抖音、YouTube、腾讯视频、爱奇艺、MX Player、Via/Chrome/Edge 等）自动命中；
+     - 新增纯 C ARM64 15 KB `libtb710_vpp_ndk.so`（零代码段篡改 ELF GOT/PLT Hook `libmediandk.so`），打通 **PiliPlus (`libmpv.so`)** 与 **荣耀视频 (`HnAVFoundation` `libalita*.so`)** 原生 NDK `AMediaCodec` 硬解直通高通 VPP；
+     - **倍速播放自动防掉帧**：实时监测送帧速率与 `operating-rate`，切 1.5× / 2.0× 倍速自动热切 `FRC_MODE_OFF` 避免掉帧，降回 1.0× 自动秒恢插帧；
+     - 配备控制中心快捷磁贴（**`全局插帧`** / `视频超分 AIS` / 可选 `视频插帧 FRC`）、免权限真实电池温控熔断与 KSU WebUI 10 项一键深度体检自愈。
 
 4. **零 metamodule 依赖纯内存自挂载 + 零安装弹窗 + 自动启用并勾选 LSPosed 作用域**
    - 桥接 APK 存放于模块 `files/TB710GPPBridge.apk`，由 `post-fs-data.sh` 通过纯内存只读 `overlay` 自主挂载至 **`/system_ext/app/TB710GPPBridge/TB710GPPBridge.apk`**（零 `pm install`、彻底告别荣耀「来自 PC 工具」弹窗、不依赖 `magic_mount_rs`、原生 `ksud 3.x` 开箱即用、且与主线模块 `/product/app` 等挂载完全零冲突）。

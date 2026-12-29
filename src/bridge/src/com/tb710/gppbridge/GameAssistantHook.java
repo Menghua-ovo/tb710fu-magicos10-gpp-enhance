@@ -92,7 +92,7 @@ public class GameAssistantHook implements IXposedHookLoadPackage {
         String apkPath = (lpparam.appInfo != null) ? lpparam.appInfo.sourceDir : null;
         File cacheDir = new File("/data/user/0/" + TARGET_PKG + "/files");
         DexLocator loc = DexLocator.resolve(apkPath, cacheDir);
-        XposedBridge.log(TAG + "v1.1.4 loaded into " + lpparam.processName + " | " + loc);
+        XposedBridge.log(TAG + "v1.2.0 loaded into " + lpparam.processName + " | " + loc);
 
         hookApplicationContext(cl);
         hookUserClickTracker(cl);

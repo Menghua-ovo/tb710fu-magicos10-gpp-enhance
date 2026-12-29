@@ -20,7 +20,8 @@ ld.lld-18 \
   "$OBJ" \
   "$SYSLIB/libEGL.so" \
   "$SYSLIB/liblog.so" \
-  "$SYSLIB/libc.so"
+  "$SYSLIB/libc.so" \
+  "$SYSLIB/libdl.so"
 
 rm -f "$OBJ"
 ls -lh "$OUT"

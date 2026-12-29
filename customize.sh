@@ -1,7 +1,7 @@
 #!/system/bin/sh
 ui_print "=============================================="
 ui_print " TB710FU MagicOS 10 高通原生超分/插帧/HDR/VPP"
-ui_print " 版本: v1.1.4 (零改分区 · 零游戏注入 · 零弹窗 · 零 metamodule 依赖)"
+ui_print " 版本: v1.2.0 (零改分区 · 零游戏注入 · 零弹窗 · 零 metamodule 依赖)"
 ui_print "=============================================="
 
 # 1. 严格机型与底层二进制防误刷门禁
@@ -19,7 +19,7 @@ fi
 
 ui_print "- Setting script & binary permissions..."
 chmod 0755 "$MODPATH"/*.sh "$MODPATH/bin/tb710_lsp_scope" 2>/dev/null || true
-chmod 0644 "$MODPATH/bin/libMotionEngine.so" "$MODPATH/files/gppservice.policy" "$MODPATH/files/TB710GPPBridge.apk" 2>/dev/null || true
+chmod 0644 "$MODPATH/bin/libMotionEngine.so" "$MODPATH/bin/libtb710_vpp_ndk.so" "$MODPATH/files/gppservice.policy" "$MODPATH/files/TB710GPPBridge.apk" 2>/dev/null || true
 
 # 2. 初始化持久化用户配置目录（升级覆盖保留用户配置）
 CFG_DIR=/data/adb/tb710_gpp_enhance
@@ -151,6 +151,9 @@ if [ "$(getprop sys.boot_completed)" = "1" ]; then
             ;;
     esac
 
+    # 清理桥接 APK 自身的 PackageManager 解析缓存，确保升级后立即识别新 versionCode / extractNativeLibs
+    rm -rf /data/system/package_cache/*/*TB710GPPBridge* 2>/dev/null || true
+
     ui_print "- Pre-registering LSPosed module & syncing scope (GameAssistant + Video apps, 0 games)..."
     _res=$("$MODPATH/tb710_sync_lsp_scope.sh" "$MODPATH" --preinstall 2>&1 || true)
     if [ -n "$_res" ]; then
@@ -161,10 +164,9 @@ if [ "$(getprop sys.boot_completed)" = "1" ]; then
 fi
 
 ui_print "----------------------------------------------"
-ui_print " [完成] 请重启平板激活 v1.1.4 全部功能："
-ui_print " 1) 全新 highp (FP32) Pro GameVisual/HDR：零白底 UI 过曝、零变糊、"
-ui_print "    1.0px CAS 无光晕微锐化 + SGSR 锐度 100% 保留 + 关闭 VPP 空闲休眠闪屏"
-ui_print " 2) 控制中心新增「全局插帧」快捷磁贴（与视频超分/插帧并列三磁贴），"
-ui_print "    0.35s 零开销热停/恢复游戏与视频插帧（保留 SGSR 超分与 HDR）"
-ui_print " 3) 荣耀游戏管家原生「帧画」页 + 纯内存 /system_ext/app ro overlay 自挂载"
+ui_print " [完成] 请重启平板激活 v1.2.0 全部功能："
+ui_print " 1) 原生 NDK AMediaCodec 拦截（PiliPlus libmpv / 荣耀视频 HnAVFoundation 吃上高通 VPP）"
+ui_print " 2) 视频 1.5x/2.0x 倍速运行时自动旁路 FRC 防掉帧 + 降回 1x 自动恢复"
+ui_print " 3) gppservice teardown 死锁护航（根治高负载 DestroySurfaceKHR 竞态卡死，零游戏注入）"
+ui_print " 4) 全新 KSU WebUI：甜点置顶 + 合并游戏管理 + 一键添磁贴 + 10 项一键体检自愈"
 ui_print "----------------------------------------------"

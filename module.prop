@@ -1,6 +1,6 @@
 id=tb710_magicos10_gpp_enhance
 name=TB710FU MagicOS 10 高通原生超分插帧与 HDR/VPP 增强
-version=v1.1.4
-versionCode=114
+version=v1.2.0
+versionCode=120
 author=Menghua & Antigravity
-description=TB710FU (SM8650Q) 移植 MagicOS 10 专属 v1.1.4：① 重构全链路 highp (FP32) 游戏视效/HDR 管线，反转顺序先调色后叠 SGSR 边缘增量、以 1.0px CAS 无光晕微锐化取代 6.5px 宽核、加入 UI 防爆白 S 曲线与高饱和保护，彻底根治开 HDR 变糊/白底 UI 漂白/偏色，同步关闭 VPP idle_timeout 消除站桩休眠闪屏；② 控制中心新增「全局插帧」快捷磁贴（0.35s 零开销联动热切游戏+视频插帧并保留超分/HDR），并与 KSU WebUI 双向同步；③ 保持零改分区、零游戏注入、零 metamodule 依赖 /system_ext/app 纯内存 overlay 自挂载与 SELinux Enforcing。
+description=TB710FU (SM8650Q) 移植 MagicOS 10 专属 v1.2.0：① 新增纯 C ARM64 NDK AMediaCodec 拦截（PiliPlus libmpv / 荣耀视频 HnAVFoundation 吃上高通原生 VPP）；② 视频 1.5×/2.0× 倍速动态检测自动旁路 FRC 防掉帧；③ libMotionEngine.so 合入 gppservice teardown 死锁护航（根治高负载 DestroySurfaceKHR 竞态卡死，零游戏注入）；④ 全新 KSU WebUI：甜点置顶 + 合并统一游戏管理 + 一键添加控制中心磁贴 + 10 项一键体检自愈。

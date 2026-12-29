@@ -266,7 +266,7 @@ else
 fi
 
 # ==================================================================
-# 8. /system_ext/app/TB710GPPBridge (纯内存 ro overlay 自挂载，零 metamodule 依赖、零主线冲突)
+# 8. /system_ext/app/TB710GPPBridge (纯内存 ro overlay 自挂载，含 lib/arm64/libtb710_vpp_ndk.so，零 metamodule 依赖)
 # ==================================================================
 OK_BRIDGE=0
 OV_SE_APP="$TMP_ROOT/ov_se_app"
@@ -274,15 +274,19 @@ if [ -f /system_ext/app/TB710GPPBridge/TB710GPPBridge.apk ]; then
     OK_BRIDGE=1
     log "bridge_apk=already_mounted(/system_ext/app)"
 elif [ -d /system_ext/app ] && [ -f "$MODDIR/files/TB710GPPBridge.apk" ]; then
-    mkdir -p "$OV_SE_APP/TB710GPPBridge" 2>/dev/null || true
+    mkdir -p "$OV_SE_APP/TB710GPPBridge/lib/arm64" 2>/dev/null || true
     cp -f "$MODDIR/files/TB710GPPBridge.apk" "$OV_SE_APP/TB710GPPBridge/TB710GPPBridge.apk" 2>/dev/null
-    chmod 0755 "$OV_SE_APP" "$OV_SE_APP/TB710GPPBridge" 2>/dev/null || true
+    if [ -f "$MODDIR/bin/libtb710_vpp_ndk.so" ]; then
+        cp -f "$MODDIR/bin/libtb710_vpp_ndk.so" "$OV_SE_APP/TB710GPPBridge/lib/arm64/libtb710_vpp_ndk.so" 2>/dev/null
+        chmod 0644 "$OV_SE_APP/TB710GPPBridge/lib/arm64/libtb710_vpp_ndk.so" 2>/dev/null || true
+    fi
+    chmod 0755 "$OV_SE_APP" "$OV_SE_APP/TB710GPPBridge" "$OV_SE_APP/TB710GPPBridge/lib" "$OV_SE_APP/TB710GPPBridge/lib/arm64" 2>/dev/null || true
     chmod 0644 "$OV_SE_APP/TB710GPPBridge/TB710GPPBridge.apk" 2>/dev/null || true
     chown -R 0:0 "$OV_SE_APP" 2>/dev/null || true
     chcon -R u:object_r:system_file:s0 "$OV_SE_APP" 2>/dev/null || true
     if mount -t overlay overlay -o ro,lowerdir="$OV_SE_APP:/system_ext/app" /system_ext/app 2>/dev/null; then
         OK_BRIDGE=1
-        log "bridge_apk=ok(/system_ext/app)"
+        log "bridge_apk=ok(/system_ext/app+ndk)"
     else
         log "bridge_apk=mount_fail"
     fi

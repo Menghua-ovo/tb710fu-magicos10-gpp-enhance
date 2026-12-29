@@ -49,6 +49,28 @@ extern void *eglGetCurrentContext(void);
 extern void *eglGetProcAddress(const char *procname);
 extern int pthread_mutex_lock(void *mutex);
 extern int pthread_mutex_unlock(void *mutex);
+extern int pthread_cond_timedwait(void *cond, void *mutex, const void *abstime);
+extern int clock_gettime(int clk_id, void *tp);
+extern int usleep(uint32_t usec);
+extern int mprotect(void *addr, size_t len, int prot);
+extern int strcmp(const char *a, const char *b);
+extern char *strstr(const char *hay, const char *needle);
+
+struct me_elf64_phdr {
+    uint32_t p_type, p_flags;
+    uint64_t p_offset, p_vaddr, p_paddr, p_filesz, p_memsz, p_align;
+};
+struct me_elf64_dyn { int64_t d_tag; uint64_t d_val; };
+struct me_elf64_sym { uint32_t st_name; uint8_t st_info, st_other; uint16_t st_shndx; uint64_t st_value, st_size; };
+struct me_elf64_rela { uint64_t r_offset, r_info; int64_t r_addend; };
+struct me_dl_phdr_info {
+    uint64_t dlpi_addr;
+    const char *dlpi_name;
+    const struct me_elf64_phdr *dlpi_phdr;
+    uint16_t dlpi_phnum;
+};
+struct me_timespec { int64_t tv_sec; int64_t tv_nsec; };
+extern int dl_iterate_phdr(int (*cb)(struct me_dl_phdr_info *, size_t, void *), void *data);
 
 #define ANDROID_LOG_INFO  4
 #define ANDROID_LOG_WARN  5
@@ -776,13 +798,236 @@ typedef struct {
 
 #define ME_EXPORT __attribute__((visibility("default")))
 
+/* ==================== gppservice Teardown Deadlock Watchdog (v1.2.0) ====================
+ * Guards two proven unbounded waits in /system_ext/lib64/libgppvppgfrcplussession.so
+ * during high-load DestroySurfaceKHR -> Surface::disconnect -> GPPSession::disconnect():
+ *   1. VppComponent::processFlush_l / processReconfig_l / processDrainDone_l unbounded cv::wait
+ *      -> upgraded to 1200ms pthread_cond_timedwait (zero latency in normal path, safe escape on hang).
+ *   2. VppComponent::flushsync() tight spin-loop waiting for OBD deque to drain while holding mutex
+ *      -> adds 1ms lock-releasing yield after 32 spins (breaks livelock) + 800ms safe escape.
+ * Controlled via `vendor.gpp.deadlock_guard` (default ON; set 0 to bypass). ZERO game injection.
+ */
+
+typedef void (*PFN_cv_wait)(void *cv, void *lk);
+typedef void (*PFN_cv_notify_one)(void *cv);
+
+static uintptr_t g_sess_base = 0;
+static PFN_cv_wait g_orig_cv_wait = NULL;
+static PFN_cv_notify_one g_orig_cv_notify_one = NULL;
+static int g_watchdog_installed = 0;
+
+static bool is_deadlock_guard_enabled(void) {
+    char buf[96];
+    buf[0] = '\0';
+    if (__system_property_get("vendor.gpp.deadlock_guard", buf) > 0 && buf[0] == '0') {
+        return false;
+    }
+    return true;
+}
+
+static int64_t me_now_mono_ms(void) {
+    struct me_timespec ts = {0, 0};
+    clock_gettime(1 /* CLOCK_MONOTONIC */, &ts);
+    return ts.tv_sec * 1000LL + (ts.tv_nsec / 1000000LL);
+}
+
+static void hook_sess_cv_wait(void *cv, void *lk) {
+    uintptr_t lr = (uintptr_t)__builtin_return_address(0);
+    uintptr_t base = __atomic_load_n(&g_sess_base, __ATOMIC_ACQUIRE);
+    uintptr_t off = (base != 0 && lr > base) ? (lr - base) : 0;
+
+    int kind = 0;
+    const char *tag = NULL;
+    if (off >= 0x2f3c8u && off <= 0x2f3e0u) {
+        kind = 1; tag = "processFlush_l";
+    } else if (off >= 0x2f880u && off <= 0x2f898u) {
+        kind = 2; tag = "processReconfig_l";
+    } else if (off >= 0x341fcu && off <= 0x34214u) {
+        kind = 3; tag = "processDrainDone_l";
+    }
+
+    if (kind != 0 && cv != NULL && lk != NULL && is_deadlock_guard_enabled()) {
+        void *mtx = *(void **)lk;
+        if (mtx != NULL) {
+            struct me_timespec ts = {0, 0};
+            clock_gettime(0 /* CLOCK_REALTIME */, &ts);
+            ts.tv_nsec += 200000000LL;
+            ts.tv_sec  += 1;
+            if (ts.tv_nsec >= 1000000000LL) {
+                ts.tv_sec += 1;
+                ts.tv_nsec -= 1000000000LL;
+            }
+            int rc = pthread_cond_timedwait(cv, mtx, &ts);
+            if (rc == 110 /* ETIMEDOUT */) {
+                uint8_t *vpp = (uint8_t *)cv - 0x188;
+                if (kind == 1) {
+                    vpp[0xc9] = 1;
+                    vpp[0xca] = 1;
+                } else if (kind == 2) {
+                    vpp[0xc8] = 1;
+                } else if (kind == 3) {
+                    vpp[0xcb] = 1;
+                }
+                ALOGW("VPP teardown deadlock broken in %s after 1200ms (off=0x%lx)", tag, (unsigned long)off);
+            }
+            return;
+        }
+    }
+
+    if (g_orig_cv_wait) {
+        g_orig_cv_wait(cv, lk);
+    }
+}
+
+static __thread void *tls_spin_cv = NULL;
+static __thread int tls_spin_cnt = 0;
+static __thread int64_t tls_spin_start_ms = 0;
+
+static void hook_sess_cv_notify_one(void *cv) {
+    uintptr_t lr = (uintptr_t)__builtin_return_address(0);
+    uintptr_t base = __atomic_load_n(&g_sess_base, __ATOMIC_ACQUIRE);
+    uintptr_t off = (base != 0 && lr > base) ? (lr - base) : 0;
+
+    if (g_orig_cv_notify_one) {
+        g_orig_cv_notify_one(cv);
+    }
+
+    if (off >= 0x328f0u && off <= 0x32904u && cv != NULL && is_deadlock_guard_enabled()) {
+        int64_t now = me_now_mono_ms();
+        if (tls_spin_cv != cv || (now - tls_spin_start_ms) > 2000LL) {
+            tls_spin_cv = cv;
+            tls_spin_cnt = 1;
+            tls_spin_start_ms = now;
+            return;
+        }
+        tls_spin_cnt++;
+        if (tls_spin_cnt > 32) {
+            /* Release mutex(vpp+0x312c = cv-0x28) briefly so queueOBD thread can acquire & drain */
+            void *mtx = (uint8_t *)cv - 0x28;
+            pthread_mutex_unlock(mtx);
+            usleep(1000);
+            pthread_mutex_lock(mtx);
+            if ((me_now_mono_ms() - tls_spin_start_ms) >= 800LL) {
+                uint64_t *obd_sz = (uint64_t *)((uint8_t *)cv - 0x34);
+                if (*obd_sz != 0) {
+                    ALOGW("VPP flushsync OBD spin-deadlock broken after 800ms (remaining=%lu)",
+                          (unsigned long)(*obd_sz));
+                    *obd_sz = 0;
+                }
+                tls_spin_cnt = 0;
+                tls_spin_cv = NULL;
+            }
+        }
+    }
+}
+
+static uintptr_t me_fix_dyn_ptr(uintptr_t base, uint64_t val) {
+    if (val == 0) return 0;
+    return (val < base) ? (base + (uintptr_t)val) : (uintptr_t)val;
+}
+
+static bool me_patch_got(void **slot, void *rep, void **out_orig) {
+    if (!slot) return false;
+    void *cur = __atomic_load_n(slot, __ATOMIC_ACQUIRE);
+    if (cur == rep) return false;
+    uintptr_t page = (uintptr_t)slot & ~(uintptr_t)4095u;
+    if (mprotect((void *)page, 4096u, 3 /* PROT_READ|PROT_WRITE */) != 0) return false;
+    if (out_orig && *out_orig == NULL && cur != NULL) *out_orig = cur;
+    __atomic_store_n(slot, rep, __ATOMIC_RELEASE);
+    mprotect((void *)page, 4096u, 1 /* PROT_READ */);
+    return true;
+}
+
+static void me_scan_rela(uintptr_t base, const struct me_elf64_rela *rela, size_t cnt,
+                         const struct me_elf64_sym *symtab, const char *strtab, int *patched) {
+    for (size_t i = 0; i < cnt; i++) {
+        uint32_t rtype = (uint32_t)(rela[i].r_info & 0xffffffffu);
+        if (rtype != 1025u && rtype != 1026u) continue;
+        uint32_t sym_idx = (uint32_t)(rela[i].r_info >> 32);
+        if (sym_idx == 0) continue;
+        uint32_t noff = symtab[sym_idx].st_name;
+        if (noff == 0) continue;
+        const char *name = strtab + noff;
+        void **slot = (void **)(base + (uintptr_t)rela[i].r_offset);
+        if (strcmp(name, "_ZNSt3__118condition_variable4waitERNS_11unique_lockINS_5mutexEEE") == 0) {
+            if (me_patch_got(slot, (void *)hook_sess_cv_wait, (void **)&g_orig_cv_wait)) (*patched)++;
+        } else if (strcmp(name, "_ZNSt3__118condition_variable10notify_oneEv") == 0) {
+            if (me_patch_got(slot, (void *)hook_sess_cv_notify_one, (void **)&g_orig_cv_notify_one)) (*patched)++;
+        }
+    }
+}
+
+static int me_watchdog_phdr_cb(struct me_dl_phdr_info *info, size_t sz, void *data) {
+    (void)sz;
+    int *patched = (int *)data;
+    if (!info || !info->dlpi_name || strstr(info->dlpi_name, "libgppvppgfrcplussession.so") == NULL) {
+        return 0;
+    }
+    uintptr_t base = (uintptr_t)info->dlpi_addr;
+    __atomic_store_n(&g_sess_base, base, __ATOMIC_RELEASE);
+
+    const struct me_elf64_dyn *dyn = NULL;
+    for (int i = 0; i < info->dlpi_phnum; i++) {
+        if (info->dlpi_phdr[i].p_type == 2u /* PT_DYNAMIC */) {
+            dyn = (const struct me_elf64_dyn *)(base + (uintptr_t)info->dlpi_phdr[i].p_vaddr);
+            break;
+        }
+    }
+    if (!dyn) return 0;
+
+    const struct me_elf64_sym *symtab = NULL;
+    const char *strtab = NULL;
+    const struct me_elf64_rela *jmprel = NULL, *rela = NULL;
+    size_t pltrelsz = 0, relasz = 0, relaent = sizeof(struct me_elf64_rela);
+    int pltrel = 7;
+    for (const struct me_elf64_dyn *d = dyn; d->d_tag != 0; d++) {
+        switch (d->d_tag) {
+            case 6:  symtab = (const struct me_elf64_sym *)me_fix_dyn_ptr(base, d->d_val); break;
+            case 5:  strtab = (const char *)me_fix_dyn_ptr(base, d->d_val); break;
+            case 23: jmprel = (const struct me_elf64_rela *)me_fix_dyn_ptr(base, d->d_val); break;
+            case 2:  pltrelsz = (size_t)d->d_val; break;
+            case 20: pltrel = (int)d->d_val; break;
+            case 7:  rela = (const struct me_elf64_rela *)me_fix_dyn_ptr(base, d->d_val); break;
+            case 8:  relasz = (size_t)d->d_val; break;
+            case 9:  relaent = (size_t)d->d_val; break;
+            default: break;
+        }
+    }
+    if (!symtab || !strtab || relaent != sizeof(struct me_elf64_rela)) return 0;
+    if (jmprel && pltrelsz > 0 && pltrel == 7) {
+        me_scan_rela(base, jmprel, pltrelsz / sizeof(struct me_elf64_rela), symtab, strtab, patched);
+    }
+    if (rela && relasz > 0) {
+        me_scan_rela(base, rela, relasz / sizeof(struct me_elf64_rela), symtab, strtab, patched);
+    }
+    return 1;
+}
+
+static void install_gpp_teardown_watchdog(void) {
+    if (__atomic_load_n(&g_watchdog_installed, __ATOMIC_ACQUIRE)) return;
+    int patched = 0;
+    dl_iterate_phdr(me_watchdog_phdr_cb, &patched);
+    if (patched > 0) {
+        __atomic_store_n(&g_watchdog_installed, 1, __ATOMIC_RELEASE);
+        ALOGI("gpp_teardown_watchdog armed (base=0x%lx, got_hooks=%d)",
+              (unsigned long)g_sess_base, patched);
+    }
+}
+
+__attribute__((constructor))
+static void me_on_load(void) {
+    install_gpp_teardown_watchdog();
+}
+
 ME_EXPORT bool ME_Init(const void *config) {
     (void)config;
+    install_gpp_teardown_watchdog();
     pthread_mutex_lock(&g_mutex);
     bool ok = ensure_gl_ready_locked();
     if (ok) {
         refresh_props_locked();
-        ALOGI("ME_Init ok (sgsr=%d, hdr=%d, act=%d)", g_st.cachedMode, g_st.cachedHdr, g_st.hdrAct);
+        ALOGI("ME_Init ok (sgsr=%d, hdr=%d, act=%d, wd=%d)",
+              g_st.cachedMode, g_st.cachedHdr, g_st.hdrAct, g_watchdog_installed);
     }
     pthread_mutex_unlock(&g_mutex);
     return ok;

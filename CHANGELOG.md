@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.2.0 (2026-12-29)
+- **原生 C ARM64 拦截 `AMediaCodec`（打通 PiliPlus `libmpv.so` 与荣耀视频 `HnAVFoundation`）**：
+  - 新增 16 KB 自包含 freestanding ARM64 原生库 `bin/libtb710_vpp_ndk.so`（随 APK 内真 4KB 页对齐 `ZIP_STORED` 打包并同步 overlay 挂载），仅在受 LSPosed 作用域保护的 NDK 视频播放器进程内按需加载（严禁游戏加载）；
+  - 采用零代码段篡改的 ELF GOT/PLT Hook（安全兼容 CFI/PAC/BTI/W^X）拦截 `AMediaCodec_configure`、`AMediaCodec_queueInputBuffer`、`AMediaCodec_flush`、`AMediaCodec_delete`，通过 `Surface` / `Activity.onResume` 零副作用补扫 + C 层轻量守望线程（命中后自动退出）动态接管 `libmpv.so` / `libalita*.so`，绝不 Hook `System.loadLibrary`/`Runtime.nativeLoad` 避免破坏 Flutter `JNI_OnLoad` 的 `ClassLoader` 解析。
+- **视频 1.5× / 2.0× 倍速播放运行时动态自动旁路 FRC 防掉帧**：
+  - Java `VideoVppHook` 与 NDK `libtb710_vpp_ndk.so` 双端同步监测 `operating-rate` 与 B 帧安全 `maxPtsUs` 滑动送帧速率 `Δpts/Δwall`（8 帧 / 300ms 窗口，起播 1.0s / seek 0.4s 缓冲防误触 + 2 窗口防抖，并覆盖 Android 11+ BlockModel `MediaCodec$QueueRequest` 与 `dequeueOutputBuffer`）；
+  - 检测到 1.5× / 2.0× 倍速自动通过 `setParameters` 动态下发 `FRC_MODE_OFF` 避免管线过载掉帧（保留 AIS 超分），降回 1.0× 自动热切恢复 `FRC_MODE_SMOOTH_MOTION`。
+- **根治 `gppservice` / `vppservice` 高负载 `DestroySurfaceKHR → disconnect` teardown 竞态死锁（零游戏注入）**：
+  - 在运行于 `gppservice` 进程内的 `bin/libMotionEngine.so` 新增 `gpp_teardown_watchdog`（通过 GOT 拦截 `libgppvppgfrcplussession.so` 且按返回地址 `LR` 精准限定目标函数，提供 `vendor.gpp.deadlock_guard` 开关）：
+    1. 将 `VppComponent::processFlush_l` / `processReconfig_l` / `processDrainDone_l` 三处无超时 `condition_variable::wait` 升级为 `1200ms` 硬超时 `pthread_cond_timedwait`（正常 5–30ms 零延迟返回，死锁时自动置位完成标志安全逃生并打 `ALOGW` 日志）；
+    2. 为 `VppComponent::flushsync()` 中持有互斥锁忙等 OBD 队列清空的无限自旋循环加入 `1ms` 锁礼让防饥饿 + `800ms` 死锁安全脱困。
+- **KSU WebUI 全面重构与 ChronoEngine 同款「一键深度体检」**：
+  - 「TB710FU 实测甜点一键套用」提至首屏最顶部，并新增控制中心快捷磁贴一键添加按钮（`cmd statusbar add-tile`，不打乱已有排序）；
+  - 彻底合并原割裂的「默认游戏名单」与「单游戏独立控制」为统一游戏管理面板，明确标示 `侧边栏覆盖中` 并提供一键「重置覆盖」按钮（高级纯文本编辑折叠收纳）；
+  - 新增 **10 项一键深度体检与自愈修复**（覆盖底层挂载、桥接权限、LSPosed 作用域、核心进程、系统刷新率锁 60Hz 检测、省电模式、全局插帧暂停提醒、侧边栏覆盖冲突、VPP/NDK 双链路、SELinux 与死锁护航状态）。
+
 ## v1.1.4 (2026-12-29)
 - **彻底修复游戏开 HDR「变糊 / 白底 UI 爆白可读性差 / 颜色偏脏」**：重写 `src/sgsr/sgsr_motion_engine.c` 为全链路 `highp float` (FP32) `Pro GameVisual/HDR` 管线：
   - 反转管线执行顺序：先完成 `highp` 色彩与动态范围映射，最后叠加 SGSR 12-tap 纯净边缘高频细节 `sgsrDeltaY`（带高光防过冲保护），**开 HDR 锐度 100% 不掉**；

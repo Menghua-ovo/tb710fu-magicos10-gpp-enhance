@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# TB710FU MagicOS 10 GPP + SGSR + HDR + VPP Enhance (v1.1.4) - service.sh
+# TB710FU MagicOS 10 GPP + SGSR + HDR + VPP Enhance (v1.2.0) - service.sh
 # 首行 cd / 避免持有 /data 目录句柄影响关机卸载
 cd /
 
@@ -32,6 +32,10 @@ fi
 _gfrc_init=$(settings get global tb710_global_frc_enable 2>/dev/null)
 if [ "$_gfrc_init" != "0" ] && [ "$_gfrc_init" != "1" ]; then
     settings put global tb710_global_frc_enable 1 >/dev/null 2>&1 || true
+fi
+_spd_init=$(settings get global tb710_vpp_speed_bypass 2>/dev/null)
+if [ "$_spd_init" != "0" ] && [ "$_spd_init" != "1" ]; then
+    settings put global tb710_vpp_speed_bypass 1 >/dev/null 2>&1 || true
 fi
 if [ "$(getprop ro.tb710.vpp_video_ready)" = "1" ]; then
     _inited=$(settings get global tb710_vpp_initialized 2>/dev/null)

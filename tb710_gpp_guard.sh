@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# TB710FU MagicOS 10 GPP + SGSR + Pro GameVisual/HDR Safe Sync Guard (v1.1.4)
+# TB710FU MagicOS 10 GPP + SGSR + Pro GameVisual/HDR Safe Sync Guard (v1.2.0)
 # - External user-facing multiplier: 1=1x(OFF), 2=2x, 3=3x, 4=4x
 # - Internal Qualcomm enum mapping:  0=1x(OFF), 1=2x, 2=3x, 3=4x
 # - Supports 0.35s fast hot-switch for G-FRC, SGSR sharpness (0..4), HDR presets (0..6),
@@ -243,7 +243,7 @@ PENDING=1
 IDLE_STREAK=0
 
 refresh_tracked_cache
-log "Guard v1.1.4 started (pid=$$, global_frc=$(is_global_frc_enabled))"
+log "Guard v1.2.0 started (pid=$$, global_frc=$(is_global_frc_enabled))"
 
 while true; do
     sleep 0.35
