@@ -1,15 +1,62 @@
-# TB710FU MagicOS 10 高通原生超分插帧与 HDR/VPP 增强模块 (`v1.2.0`)
+<div align="center">
 
-专为 **联想小新平板 Pro GT（TB710FU / SM8650Q `pineapple`，移植 MagicOS 10）** 打造的纯内存系统级画质与帧率增强模块。  
-支持 **全游戏高通原生超分（SGSR v1）+ 硬件光流插帧（Hexagon HTP v75 G-FRC）+ 感知 HDR 视效 + 视频原生 VPP 超分补帧（含 PiliPlus / 荣耀视频）**，全程**零游戏进程注入、零改系统分区、零 `persist.*`、SELinux `Enforcing`**。
+<h1>TB710FU MagicOS 10 高通原生超分插帧与 HDR/VPP 增强</h1>
+
+<p><b>Menghua-ovo · 联想小新平板 Pro GT（TB710FU / SM8650Q）纯内存系统级画质与帧率增强模块</b></p>
+
+<p>支持 <b>全游戏高通原生超分（SGSR v1）+ 硬件光流插帧（Hexagon HTP v75 G-FRC）+ 感知 HDR 视效 + 视频原生 VPP 超分补帧（含 PiliPlus / 荣耀视频）</b>，全程 <b>零游戏进程注入、零改系统分区、零 <code>persist.*</code>、SELinux <code>Enforcing</code></b>。</p>
+
+<!-- 第一排：动态实时徽章 -->
+<p>
+  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases/latest">
+    <img src="https://img.shields.io/github/v/release/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&logo=github&label=Release&color=0969da" alt="Latest Release" />
+  </a>
+  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases">
+    <img src="https://img.shields.io/github/downloads/Menghua-ovo/tb710fu-magicos10-gpp-enhance/total?style=flat-square&logo=github&label=Downloads&color=2ea44f" alt="Total Downloads" />
+  </a>
+  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/stargazers">
+    <img src="https://img.shields.io/github/stars/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&logo=github&label=Stars&color=e3b341" alt="GitHub Stars" />
+  </a>
+  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/blob/main/LICENSE">
+    <img src="https://img.shields.io/github/license/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&label=License&color=6e7681" alt="License" />
+  </a>
+</p>
+
+<!-- 第二排：适配环境静态徽章 -->
+<p>
+  <img src="https://img.shields.io/badge/Device-Lenovo%20TB710FU-e2231a?style=flat-square" alt="Device: Lenovo TB710FU" />
+  <img src="https://img.shields.io/badge/SoC-SM8650Q-3253dc?style=flat-square" alt="SoC: SM8650Q" />
+  <img src="https://img.shields.io/badge/OS-MagicOS%2010%20Port-0969da?style=flat-square" alt="OS: MagicOS 10 Port" />
+  <img src="https://img.shields.io/badge/Framework-KernelSU%20%2B%20LSPosed-4c8bf5?style=flat-square" alt="Framework: KernelSU + LSPosed" />
+  <img src="https://img.shields.io/badge/SELinux-Enforcing-2ea44f?style=flat-square" alt="SELinux: Enforcing" />
+</p>
+
+<!-- 第三排：社区交流 -->
+<p>
+  <img src="https://img.shields.io/badge/MagicOS10%20%E7%A7%BB%E6%A4%8D%E4%BA%A4%E6%B5%81%E7%BE%A4%20%28%E5%B0%8F%E6%96%B0%20Pro%20GT%29-1070958649-12B7F5?style=flat-square&logo=qq&logoColor=white" alt="MagicOS10 移植交流群-联想小新progt：1070958649" />
+</p>
+
+<!-- 页内快速导航 -->
+<p>
+  <a href="#快速上手">快速上手</a> ·
+  <a href="#核心特性总览">核心特性</a> ·
+  <a href="#全游戏感知-hdr-与视效引擎详解">感知 HDR 引擎</a> ·
+  <a href="#实时运行属性与诊断">运行属性与诊断</a> ·
+  <a href="#纯净卸载">纯净卸载</a> ·
+  <a href="#反馈与交流">反馈与交流</a> ·
+  <a href="CHANGELOG.md">更新日志</a> ·
+  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases/latest">下载最新版本</a>
+</p>
+
+</div>
 
 ---
 
-## 快速上手（安装要求与 3 步激活）
+## 快速上手
 
-- **适用环境**：联想小新平板 Pro GT（TB710FU / SM8650Q）移植 **MagicOS 10**，已安装 **KernelSU**（原生 `ksud 3.x` 开箱即用，零 metamodule 依赖）与 **LSPosed**（仅作用于荣耀游戏管家与视频应用，**绝不勾选任何游戏**）。
-- **激活步骤**：
-  1. 在 KernelSU 管理器刷入 `TB710FU_MagicOS10_GPP_Enhance_v1.2.0.zip`（内置机型与底包双门禁防误刷）并**重启平板**；
+- **适用环境**：联想小新平板 Pro GT（TB710FU / SM8650Q `pineapple`）移植 **MagicOS 10**，已安装 **KernelSU**（原生 `ksud 3.x` 开箱即用，零 metamodule 依赖）与 **LSPosed**（仅作用于荣耀游戏管家与视频应用，**绝不勾选任何游戏**）。
+- **3 步激活**：
+  1. 前往 [**GitHub Releases 最新版本**](https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases/latest) 下载 `TB710FU_MagicOS10_GPP_Enhance_<版本>.zip`，在 KernelSU 管理器刷入（内置机型与底包双门禁防误刷）并**重启平板**；
   2. 打开本模块的 **KSU WebUI**，顶部可直接点击 **「甜点预设一键套用」**（推荐：`2560×1600 + 2× 60→120fps + SGSR 锐利`）与 **「一键添加控制中心磁贴」**（`全局插帧` / `视频超分 AIS` / `视频插帧 FRC`）；
   3. 若发现未生效，点击 WebUI 的 **「一键深度体检」**（10 项全链路检测 + 一键自愈修复，自动排查系统锁 60Hz、省电模式、侧边栏覆盖冲突、LSPosed 作用域等问题）。
 - **任意游戏如何启用？**
@@ -54,9 +101,9 @@
 
 ---
 
-## 全游戏感知 HDR 与视效引擎详解（`Pro GameVisual/HDR v1.1.4`）
+## 全游戏感知 HDR 与视效引擎详解
 
-### 1. 架构定位：零注入单 Pass 感知色调映射 vs 进程内注入式 PQ HDR
+### 架构定位：零注入单 Pass 感知色调映射 vs 进程内注入式 PQ HDR
 
 | 对比维度 | 进程内 Vulkan Hook（如 ChronoEngine） | 本模块 `libMotionEngine.so` 零注入管线 |
 | :--- | :--- | :--- |
@@ -66,7 +113,15 @@
 | 额外性能开销 | 独立全屏后处理 Pass | 与 SGSR 超分、RGB→YUV 转换**完全融合在同一次 Fragment Shader 采样中**，零额外显存、零额外带宽 |
 | 独立运行支持 | 依赖渲染管线 | 即使关闭插帧（`1×`）与超分（`原生 1:1`），仅开 HDR 也可独立生效 |
 
-### 2. 全链路 `highp` (FP32) 七段式单 Pass 管线
+### 游戏内 50/50 实时分屏验真
+
+- 在游戏内打开左侧栏 **「帧画」** 页，点击 **「开启左右 50/50 实时分屏对比」**：
+  - **左半屏**：原始 SDR 游戏画面；
+  - **右半屏**：实时生效的当前预设 / 6 滑块精调画面；
+  - **中轴分隔线**：荣耀活力橙垂直细线，支持任意预设与滑块拖动下即时左右对比。
+
+<details>
+<summary><b>点击展开：全链路 highp (FP32) 七段式单 Pass 着色管线详解（Pro GameVisual/HDR v1.1.4）</b></summary>
 
 在 [libMotionEngine.so](bin/libMotionEngine.so) 的片元着色器中，全面升级为 FP32 `highp float` 并严格执行**先调色、后叠加 SGSR 边缘高频增量**（`15` 帧动态轮询属性，守护 `0.35s` 热推）：
 
@@ -78,7 +133,10 @@
 6. **白底防染色电影青橙/色温 + 高饱和保护护肤增艳（`(1 - sat²)`）**：优先润泽低/中饱和景物与材质，杜绝亮黄标签荧光溢出与白底文字偏色。
 7. **`1.0px` CAS 风格无光晕微清晰度（`Clarity`）**：彻底取代旧版 `6.5px` 宽核，带局部反差防过冲与白底保护，增强材质通透感且零起雾。
 
-### 3. 六档内置视效预设参数表（`v1.1.4` 标定）
+</details>
+
+<details>
+<summary><b>点击展开：六档内置视效预设参数表（v1.1.4 标定）</b></summary>
 
 | 编号 | 预设名称 | 鲜艳度 `vib` | 暗部提亮 `shad` | 动态对比 `cont` | 色温冷暖 `temp` | 高光柔化 `hiso` | 局部清晰 `clar` | 专属特性与适用场景 |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -90,30 +148,64 @@
 | `5` | **暖纸护眼** | `-8` | `6` | `-6` | `+24` | `38` | `0` | 柔和降蓝光 + 平滑压白点防眩光，夜间长时间护眼 |
 | `6` | **自定义微调** | `-50..100` | `0..100` | `-30..60` | `-50..50` | `0..100` | `0..100` | 由游戏内「帧画」页 6 滑块实时自定义驱动 |
 
-### 4. 游戏内 50/50 实时分屏验真
-
-- 在游戏内打开左侧栏 **「帧画」** 页，点击 **「开启左右 50/50 实时分屏对比」**：
-  - **左半屏**：原始 SDR 游戏画面；
-  - **右半屏**：实时生效的当前预设 / 6 滑块精调画面；
-  - **中轴分隔线**：荣耀活力橙垂直细线，支持任意预设与滑块拖动下即时左右对比。
+</details>
 
 ---
 
-## 实时运行属性与诊断路径
+## 实时运行属性与诊断
 
-- 挂载状态日志：`/mnt/tb710_gpp/status.log`
-- 守护热切日志：`/mnt/tb710_gpp/guard.log`
-- 游戏管家桥接配置：`/data/user/0/com.hihonor.gameassistant/files/tb710_gpp_bridge.conf`
-- 持久化配置目录：`/data/adb/tb710_gpp_enhance/`（`global.conf` / `per_app.conf` / `game_whitelist.txt` / `vpp_whitelist.txt`）
-- 动态热切属性：
+常规排查优先使用 KSU WebUI 内的 **「一键深度体检」**；如需手动排障或提 Issue 附日志，请展开下方完整路径与属性表。
+
+<details>
+<summary><b>点击展开：日志路径、配置目录与实时运行属性</b></summary>
+
+- **挂载状态日志**：`/mnt/tb710_gpp/status.log`
+- **守护热切日志**：`/mnt/tb710_gpp/guard.log`
+- **游戏管家桥接配置**：`/data/user/0/com.hihonor.gameassistant/files/tb710_gpp_bridge.conf`
+- **持久化配置目录**：`/data/adb/tb710_gpp_enhance/`（`global.conf` / `per_app.conf` / `game_whitelist.txt` / `vpp_whitelist.txt`）
+- **动态热切属性**：
   - `vendor.gpp.sgsr.enable`（`0..4`）
   - `vendor.gpp.hdr.enable`（`0..6`）
   - `vendor.gpp.hdr.params`（`"vib,shad,cont,temp,hiso,clar,split"`）
   - `vendor.gpp.frc.interp.factor`（`0=1×, 1=2×, 2=3×, 3=4×`）
   - `vendor.gpp.deadlock_guard`（`1=开启 teardown 死锁护航，默认开启`）
 
+</details>
+
+---
+
 ## 纯净卸载
 
 在 KernelSU 管理器卸载本模块并重启即可完全还原：
 - `uninstall.sh` 会自动停止守护、重置所有内存属性、清理 `/data/adb/tb710_gpp_enhance` 及视频 VPP `Settings.Global` 键；
 - `/system_ext/app/TB710GPPBridge` 的只读 `overlay` 与所有 tmpfs `bind-mount` 随重启彻底消失，零分区修改、零系统残留。
+
+---
+
+## 开发与维护
+
+由 **酷安 [@使一颗心免于哀伤_](https://www.coolapk.com/u/2890594) / GitHub [@Menghua-ovo](https://github.com/Menghua-ovo)** 开发与维护。
+
+## 反馈与交流
+
+- **提 Issue**：请附带当前系统版本（MagicOS 10 移植底包版本）、`/mnt/tb710_gpp/status.log`、`/mnt/tb710_gpp/guard.log` 以及问题复现步骤；完整版本演进请见 [CHANGELOG.md](CHANGELOG.md)。
+- **交流群**：欢迎加入 **MagicOS10 移植交流群-联想小新progt**（QQ 群号 `1070958649`），交流联想小新平板 Pro GT 移植 MagicOS 10 与本模块使用经验。
+
+## 更多项目
+
+欢迎访问作者 GitHub 主页 [**@Menghua-ovo**](https://github.com/Menghua-ovo)（主页同时维护一加 Ace 5 Pro 系列模块/工具箱与本平板项目）。
+
+## 开源协议与免责声明
+
+### 开源协议与组件边界
+
+- **自研源码与产物（[GNU GPL-2.0](./LICENSE)）**：本仓库内的自研源码及对应构建产物（`src/`、`bin/`、`files/TB710GPPBridge.apk`、`webroot/`、`tools/`、`sepolicy.rule` 与根目录模块脚本）均基于 [GNU GPL-2.0](./LICENSE) 开源。
+- **系统原厂策略衍生文件（不适用本仓 GPL-2.0）**：`files/gppservice.policy` 源自设备原厂 `/system_ext/etc/seccomp_policy/gppservice.policy`，仅在尾部追加了 TB710FU Adreno 750 运行所需 syscall 白名单；文件头保留原始 AOSP（Apache-2.0）与 Qualcomm 版权声明，不纳入本仓库 GPL-2.0 授权范围。如相关权利方认为不宜随仓存放，请联系删除。
+- **运行时原厂闭源组件声明**：模块启动时以纯内存热补丁或配置挂载方式调用的 `/vendor/lib64/libvppcommon.so`、`/system_ext/lib64/libgppvppgfrcplussession.so`、`/vendor/lib64/libqc2vppfilter.so` 均直接取自用户本机原厂系统分区，**本仓库不存储、亦不分发任何高通/荣耀闭源二进制文件**。
+- **技术参考与生态致谢**：片元着色器与桥接实现参考了 Qualcomm 公开 SGSR v1 采样思路、AMD FidelityFX CAS 风格微锐化思路，以及 KernelSU / LSPosed（Xposed API）开源生态。
+
+### 免责声明
+
+- 本模块仅供个人技术学习与研究使用，请勿用于任何商业或违规用途。
+- 尽管本模块严格遵循零游戏进程注入、零修改系统分区、零写入 `persist.*` 与 SELinux `Enforcing` 设计原则，任何 Root 与系统级底层修改仍可能因系统底包升级、环境差异或第三方模块冲突导致异常；刷入前请做好重要数据备份，并确认具备 Fastboot / Recovery / KernelSU 安全模式救砖条件。
+- 长时间开启高分辨率超分、硬件光流插帧或视频 VPP 并发会增加 SoC 负载与机身发热，请结合散热条件合理使用，切勿随意绕过温控保护；使用本模块产生的一切风险与后果均由使用者自行承担。

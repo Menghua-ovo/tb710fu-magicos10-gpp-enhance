@@ -2,5 +2,5 @@ id=tb710_magicos10_gpp_enhance
 name=TB710FU MagicOS 10 高通原生超分插帧与 HDR/VPP 增强
 version=v1.2.0
 versionCode=120
-author=Menghua & Antigravity
+author=酷安@使一颗心免于哀伤_ / GitHub@Menghua-ovo
 description=TB710FU (SM8650Q) 移植 MagicOS 10 专属 v1.2.0：① 新增纯 C ARM64 NDK AMediaCodec 拦截（PiliPlus libmpv / 荣耀视频 HnAVFoundation 吃上高通原生 VPP）；② 视频 1.5×/2.0× 倍速动态检测自动旁路 FRC 防掉帧；③ libMotionEngine.so 合入 gppservice teardown 死锁护航（根治高负载 DestroySurfaceKHR 竞态卡死，零游戏注入）；④ 全新 KSU WebUI：甜点置顶 + 合并统一游戏管理 + 一键添加控制中心磁贴 + 10 项一键体检自愈。
