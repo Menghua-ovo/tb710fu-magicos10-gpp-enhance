@@ -33,7 +33,9 @@
 
 <!-- 第三排：社区交流 -->
 <p>
-  <img src="https://img.shields.io/badge/MagicOS10%20%E7%A7%BB%E6%A4%8D%E4%BA%A4%E6%B5%81%E7%BE%A4%20%28%E5%B0%8F%E6%96%B0%20Pro%20GT%29-1070958649-12B7F5?style=flat-square&logo=qq&logoColor=white" alt="MagicOS10 移植交流群-联想小新progt：1070958649" />
+  <a href="https://qm.qq.com/q/s65uJePlgA">
+    <img src="https://img.shields.io/badge/MagicOS10%20%E7%A7%BB%E6%A4%8D%E4%BA%A4%E6%B5%81%E7%BE%A4%20%28%E5%B0%8F%E6%96%B0%20Pro%20GT%29-1070958649-12B7F5?style=flat-square&logo=qq&logoColor=white" alt="MagicOS10 移植交流群-联想小新progt：1070958649" />
+  </a>
 </p>
 
 <!-- 页内快速导航 -->
@@ -189,7 +191,7 @@
 ## 反馈与交流
 
 - **提 Issue**：请附带当前系统版本（MagicOS 10 移植底包版本）、`/mnt/tb710_gpp/status.log`、`/mnt/tb710_gpp/guard.log` 以及问题复现步骤；完整版本演进请见 [CHANGELOG.md](CHANGELOG.md)。
-- **交流群**：欢迎加入 **MagicOS10 移植交流群-联想小新progt**（QQ 群号 `1070958649`），交流联想小新平板 Pro GT 移植 MagicOS 10 与本模块使用经验。
+- **交流群**：欢迎加入 [**MagicOS10 移植交流群-联想小新progt**](https://qm.qq.com/q/s65uJePlgA)（QQ 群号 `1070958649`），交流联想小新平板 Pro GT 移植 MagicOS 10 与本模块使用经验。
 
 ## 更多项目
 
