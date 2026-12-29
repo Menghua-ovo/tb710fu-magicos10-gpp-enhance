@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# TB710FU MagicOS 10 GPP + SGSR + Studio Game Visual/HDR Safe Sync Guard (v1.1.1)
+# TB710FU MagicOS 10 GPP + SGSR + Pro GameVisual/HDR Safe Sync Guard (v1.1.4)
 # - External user-facing multiplier: 1=1x(OFF), 2=2x, 3=3x, 4=4x
 # - Internal Qualcomm enum mapping:  0=1x(OFF), 1=2x, 2=3x, 3=4x
 # - Supports 0.35s fast hot-switch for G-FRC, SGSR sharpness (0..4), HDR presets (0..6),
@@ -14,6 +14,8 @@ GLOBAL_CONF="$CFG_DIR/global.conf"
 PER_APP_CONF="$CFG_DIR/per_app.conf"
 WL_FILE="$CFG_DIR/game_whitelist.txt"
 BRIDGE_CONF="/data/user/0/com.hihonor.gameassistant/files/tb710_gpp_bridge.conf"
+GLOBAL_FRC_FLAG="/data/user/0/com.tb710.gppbridge/files/global_frc.flag"
+TRACKED_CACHE="$TMP_ROOT/tracked_pkgs.cache"
 APP_LIST="$TMP_ROOT/gpp_app_list"
 LOG="$TMP_ROOT/guard.log"
 PIDFILE="$TMP_ROOT/guard.pid"
@@ -142,14 +144,33 @@ collect_all_tracked_pkgs() {
     } | tr -d '\r' | grep -E '^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$' | sort -u
 }
 
+refresh_tracked_cache() {
+    collect_all_tracked_pkgs > "$TRACKED_CACHE.tmp" 2>/dev/null
+    mv -f "$TRACKED_CACHE.tmp" "$TRACKED_CACHE" 2>/dev/null || true
+}
+
 find_running_tracked_game() {
-    for p in $(collect_all_tracked_pkgs); do
-        if pidof "$p" >/dev/null 2>&1; then
-            echo "$p"
-            return 0
-        fi
-    done
+    [ -s "$TRACKED_CACHE" ] || refresh_tracked_cache
+    [ -s "$TRACKED_CACHE" ] || return 1
+    _hit=$(ps -A -o ARGS= 2>/dev/null | cut -d' ' -f1 | grep -Fxf "$TRACKED_CACHE" | head -n 1)
+    if [ -n "$_hit" ]; then
+        echo "$_hit"
+        return 0
+    fi
     return 1
+}
+
+# Single boot-time read as fallback when tile flag file has not been created yet
+BOOT_GLOBAL_FRC=$(settings get global tb710_global_frc_enable 2>/dev/null | tr -d '\r\n')
+[ "$BOOT_GLOBAL_FRC" = "0" ] || BOOT_GLOBAL_FRC="1"
+
+is_global_frc_enabled() {
+    if [ -f "$GLOBAL_FRC_FLAG" ]; then
+        _gf=$(head -n 1 "$GLOBAL_FRC_FLAG" 2>/dev/null | tr -d ' \r\n')
+        [ "$_gf" = "0" ] && echo "0" || echo "1"
+    else
+        echo "$BOOT_GLOBAL_FRC"
+    fi
 }
 
 calc_struct_sig() {
@@ -161,6 +182,8 @@ calc_struct_sig() {
         cat "$WL_FILE" 2>/dev/null
         echo "---3---"
         grep -E "^(frc|sr|hdr|hdr_params|mult|sgsr|res)\.|^last_pkg=" "$BRIDGE_CONF" 2>/dev/null | sort
+        echo "---4---"
+        is_global_frc_enabled
     } | md5sum | cut -d' ' -f1
 }
 
@@ -194,7 +217,11 @@ apply_live_hot_switches() {
     fi
 
     # (c) Hot-switch G-FRC interp.factor via dynamic.settings (next 10 frames, ZERO restart!)
-    if [ "$EFF_FRC" = "1" ]; then
+    _gfrc=$(is_global_frc_enabled)
+    if [ "$_gfrc" = "0" ]; then
+        _want_qfac="0"
+        _disp="1x(GLOBAL-PAUSED)"
+    elif [ "$EFF_FRC" = "1" ]; then
         _want_qfac=$(mult_to_qcom_factor "$EFF_MULT")
         _disp="${EFF_MULT}x"
     else
@@ -215,18 +242,41 @@ LAST_RUN_PKG=""
 PENDING=1
 IDLE_STREAK=0
 
-log "Guard v1.1.1 started (pid=$$)"
+refresh_tracked_cache
+log "Guard v1.1.4 started (pid=$$, global_frc=$(is_global_frc_enabled))"
 
 while true; do
     sleep 0.35
 
-    RAW_SIG=$(md5sum "$GLOBAL_CONF" "$PER_APP_CONF" "$WL_FILE" "$BRIDGE_CONF" 2>/dev/null | tr '\n' ' ')
+    RAW_SIG=$(md5sum "$GLOBAL_CONF" "$PER_APP_CONF" "$WL_FILE" "$BRIDGE_CONF" "$GLOBAL_FRC_FLAG" 2>/dev/null | tr '\n' ' ')
+    if [ "$RAW_SIG" != "$LAST_RAW_SIG" ]; then
+        refresh_tracked_cache
+    fi
     RUN_PKG=$(find_running_tracked_game || true)
 
     if [ "$RAW_SIG" != "$LAST_RAW_SIG" ]; then
         LAST_RAW_SIG="$RAW_SIG"
         if [ -n "$RUN_PKG" ]; then
             apply_live_hot_switches "$RUN_PKG"
+        else
+            # Fast-path idle sync when user toggles the QS "全局插帧" tile on home screen
+            _gfrc_fast=$(is_global_frc_enabled)
+            if [ "$_gfrc_fast" = "0" ] && [ "$(getprop vendor.gpp.frc.interp.factor)" != "0" ]; then
+                setprop vendor.gpp.frc.interp.factor 0
+                log "Fast-paused FRC -> 1x(GLOBAL-PAUSED) via QS tile"
+            elif [ "$_gfrc_fast" = "1" ] && [ "$(getprop vendor.gpp.frc.interp.factor)" = "0" ]; then
+                _fl_pkg=$(get_kv "$BRIDGE_CONF" "last_pkg" "")
+                if [ -n "$_fl_pkg" ]; then
+                    resolve_pkg_settings "$_fl_pkg"
+                else
+                    resolve_pkg_settings "__global__"
+                fi
+                if [ "$EFF_FRC" = "1" ]; then
+                    _fq=$(mult_to_qcom_factor "$EFF_MULT")
+                    setprop vendor.gpp.frc.interp.factor "$_fq"
+                    log "Fast-resumed FRC -> ${EFF_MULT}x (qcom_factor=$_fq) via QS tile"
+                fi
+            fi
         fi
         CUR_STRUCT_SIG=$(calc_struct_sig)
         if [ "$CUR_STRUCT_SIG" != "$APPLIED_STRUCT_SIG" ]; then
@@ -316,7 +366,11 @@ while true; do
             setprop vendor.gpp.hdr.enable "${EFF_HDR:-0}"
             setprop vendor.gpp.hdr.params "${EFF_HDR_PARAMS:-}"
 
-            if [ "$EFF_FRC" = "1" ]; then
+            _gfrc_now=$(is_global_frc_enabled)
+            if [ "$_gfrc_now" = "0" ]; then
+                QCOM_FAC="0"
+                EFF_DISP="1x(GLOBAL-PAUSED)"
+            elif [ "$EFF_FRC" = "1" ]; then
                 QCOM_FAC=$(mult_to_qcom_factor "$EFF_MULT")
                 EFF_DISP="${EFF_MULT}x"
             else

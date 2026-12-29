@@ -36,17 +36,17 @@ public final class FrameVisualPageBuilder {
         void toast(Context ctx, String msg);
     }
 
-    // Studio GameHDR v1.1.2 calibrated preset table: {vib, shad, cont, temp, hiso, clar}
+    // Pro GameVisual/HDR v1.1.4 calibrated preset table: {vib, shad, cont, temp, hiso, clar}
     private static final String[] PRESET_NAMES = {
         "默认原画", "自然 HDR", "鲜艳通透", "暗区夜视 FPS", "电影青橙 HDR", "暖纸护眼"
     };
     private static final int[][] PRESET_DEFAULTS = {
         {   0,  0,   0,   0,  0,  0 }, // 0: 默认原画
-        {  24, 16,  16,   0, 14, 28 }, // 1: 自然 HDR
-        {  42, 14,  20,   0,  8, 44 }, // 2: 鲜艳通透
-        {  14, 68,  18,   0, 22, 55 }, // 3: 暗区夜视 FPS
-        {  28,  8,  26, -16, 14, 26 }, // 4: 电影青橙 HDR
-        { -10, 10, -10,  34, 48,  0 }  // 5: 暖纸护眼
+        {  16, 12,  14,   0, 16, 18 }, // 1: 自然 HDR
+        {  28, 10,  18,  -4, 12, 26 }, // 2: 鲜艳通透
+        {  10, 48,  10,   0, 18, 28 }, // 3: 暗区夜视 FPS
+        {  18,  8,  20, -10, 18, 16 }, // 4: 电影青橙 HDR
+        {  -8,  6,  -6,  24, 38,  0 }  // 5: 暖纸护眼
     };
 
     private static final String[][] FRC_OPTS = {

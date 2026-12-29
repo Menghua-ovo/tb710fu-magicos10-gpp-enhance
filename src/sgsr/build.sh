@@ -1,10 +1,11 @@
 #!/bin/bash
 set -euo pipefail
-BASE="/mnt/c/Users/Administrator/.gemini/antigravity/brain/8770b071-2903-4c7c-84a5-da2f487a8d4e/scratch/sgsr_v110"
-SYSLIB="/mnt/c/Users/Administrator/.gemini/antigravity/brain/8aaa6d83-9c5b-4d78-8cfe-832bdf02c542/scratch/syslib"
-SRC="$BASE/sgsr_motion_engine.c"
-OBJ="$BASE/sgsr_motion_engine.o"
-OUT="$BASE/libMotionEngine.so"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+SYSLIB="${SYSLIB:-/mnt/c/Users/Administrator/.gemini/antigravity/brain/8aaa6d83-9c5b-4d78-8cfe-832bdf02c542/scratch/syslib}"
+SRC="$SCRIPT_DIR/sgsr_motion_engine.c"
+OBJ="/tmp/sgsr_motion_engine.o"
+OUT="$REPO_DIR/bin/libMotionEngine.so"
 
 clang-18 \
   --target=aarch64-linux-android34 \
@@ -21,6 +22,7 @@ ld.lld-18 \
   "$SYSLIB/liblog.so" \
   "$SYSLIB/libc.so"
 
+rm -f "$OBJ"
 ls -lh "$OUT"
 sha256sum "$OUT"
 nm -D --defined-only "$OUT"

@@ -1,6 +1,6 @@
 id=tb710_magicos10_gpp_enhance
 name=TB710FU MagicOS 10 高通原生超分插帧与 HDR/VPP 增强
-version=v1.1.3
-versionCode=113
+version=v1.1.4
+versionCode=114
 author=Menghua & Antigravity
-description=TB710FU (SM8650Q) 移植 MagicOS 10 专属 v1.1.3：① 移除荣耀游戏管家原版「福利」页，在「性能」与「工具」之间原生嵌入独立「帧画」页（灰黑橙白原厂风、右侧 72% 画面零遮挡），支持超帧/分辨率/SGSR + 6 档强化 HDR + 6 滑块实时精调 + 50/50 橙线分屏；② 桥接 APK 升级为纯内存 /system_ext/app ro overlay 自挂载，彻底免 metamodule（原生 KSU 3.x 开箱即用）、零安装弹窗、与主线模块 /product/app 零冲突；③ 高通原生 VPP 视频超分 AIS 2× (720p→1440p) + 光流补帧 FRC (30→60fps) 实机并发验真，零改分区可逆。
+description=TB710FU (SM8650Q) 移植 MagicOS 10 专属 v1.1.4：① 重构全链路 highp (FP32) 游戏视效/HDR 管线，反转顺序先调色后叠 SGSR 边缘增量、以 1.0px CAS 无光晕微锐化取代 6.5px 宽核、加入 UI 防爆白 S 曲线与高饱和保护，彻底根治开 HDR 变糊/白底 UI 漂白/偏色，同步关闭 VPP idle_timeout 消除站桩休眠闪屏；② 控制中心新增「全局插帧」快捷磁贴（0.35s 零开销联动热切游戏+视频插帧并保留超分/HDR），并与 KSU WebUI 双向同步；③ 保持零改分区、零游戏注入、零 metamodule 依赖 /system_ext/app 纯内存 overlay 自挂载与 SELinux Enforcing。

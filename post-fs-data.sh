@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# TB710FU MagicOS 10 GPP + SGSR + HDR + VPP Enhance (v1.1.3) - post-fs-data.sh
+# TB710FU MagicOS 10 GPP + SGSR + HDR + VPP Enhance (v1.1.4) - post-fs-data.sh
 # 严格零 sleep、单一纯内存 tmpfs (/mnt/tb710_gpp) 单文件 bind-mount、现场原厂字节严格校验热补丁、
 # 绝不写 persist.*、绝不改动任何系统分区、绝不触碰主线模块 tb710_magicos10_aio。
 
@@ -89,7 +89,7 @@ if [ -f "$SRC_VPP_XML" ]; then
         <capability key="default_config" value="false"/>
         <capability key="disable_dynamic_hal" value="false"/>
         <capability key="enable" value="true"/>
-        <capability key="enable_idle_timeout" value="true"/>
+        <capability key="enable_idle_timeout" value="false"/>
         <capability key="idle_timeout_ms" value="1000"/>
     </namespace>
 </CapabilityStore>
@@ -270,7 +270,10 @@ fi
 # ==================================================================
 OK_BRIDGE=0
 OV_SE_APP="$TMP_ROOT/ov_se_app"
-if [ -d /system_ext/app ] && [ -f "$MODDIR/files/TB710GPPBridge.apk" ]; then
+if [ -f /system_ext/app/TB710GPPBridge/TB710GPPBridge.apk ]; then
+    OK_BRIDGE=1
+    log "bridge_apk=already_mounted(/system_ext/app)"
+elif [ -d /system_ext/app ] && [ -f "$MODDIR/files/TB710GPPBridge.apk" ]; then
     mkdir -p "$OV_SE_APP/TB710GPPBridge" 2>/dev/null || true
     cp -f "$MODDIR/files/TB710GPPBridge.apk" "$OV_SE_APP/TB710GPPBridge/TB710GPPBridge.apk" 2>/dev/null
     chmod 0755 "$OV_SE_APP" "$OV_SE_APP/TB710GPPBridge" 2>/dev/null || true

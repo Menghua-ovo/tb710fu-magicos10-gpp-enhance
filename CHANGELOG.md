@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.1.4 (2026-12-29)
+- **彻底修复游戏开 HDR「变糊 / 白底 UI 爆白可读性差 / 颜色偏脏」**：重写 `src/sgsr/sgsr_motion_engine.c` 为全链路 `highp float` (FP32) `Pro GameVisual/HDR` 管线：
+  - 反转管线执行顺序：先完成 `highp` 色彩与动态范围映射，最后叠加 SGSR 12-tap 纯净边缘高频细节 `sgsrDeltaY`（带高光防过冲保护），**开 HDR 锐度 100% 不掉**；
+  - 废除冲散 SGSR 边缘的 `6.5px` 宽核光晕，替换为 **`1.0px` CAS 风格无光晕微清晰度**（带局部反差防过冲 + 白底 UI 保护）；
+  - 废除无上限乘性 `hdrBst` 与暴力线性幂次拉伸，改用 **UI 防爆白感知 S 曲线**（浅灰卡片与浅灰字零漂白）+ **真暗部收敛提亮 (`y < 0.22`)** + **色域软滚降** + **高饱和保护 `(1 - sat²)`**（杜绝荧光黄与偏色）；
+  - 同步更新 `FrameVisualPageBuilder.java` 与 KSU WebUI 的 6 档默认标定预设参数表。
+- **大幅压降开插帧 + HDR 闪烁感知 & 消除站桩休眠闪屏**：
+  - `post-fs-data.sh` 将 `vpp.configstore.xml` 的 `enable_idle_timeout` 设为 `false`，消除静止 1 秒触发 CVP 休眠→唤醒导致的偶发闪烁；
+  - 新版 HDR 亮度锚点与原画基准对齐，即使高通 G-FRC 遇场景切换偶发 Bypass 几帧，明暗跳变落差缩小 80% 以上。
+- **新增控制中心「全局插帧」快捷磁贴（`GlobalFrcTileService`）与三磁贴实时同步**：
+  - 在控制中心提供「全局插帧」总闸门磁贴（与 `视频超分 AIS` / 可选独立 `视频插帧 FRC` 实时联动，跨服务直刷 + `ContentObserver` 监听 + `requestListeningState` 兜底）；
+  - 通过 `Settings.Global` + 零开销 1 字节旗标文件联动 `tb710_gpp_guard.sh`（名单缓存 + 单次 `ps | grep -Fxf` 扫描 38ms，0.35s 零额外 CPU 实时热切）：关闭时热停运行中游戏插帧（切回 1×，保留 SGSR 超分与 HDR）并自动记忆暂停视频 VPP FRC；开启时一键无缝恢复，并与 KSU WebUI 顶部总开关双向同步；
+  - `service.sh` 补齐冷重启 CE 就绪后一次性重置桥接进程逻辑，根治 MagicOS 10 前排自定义磁贴冷启动早绑定卡 `UNAVAILABLE` 问题。
+- **视频 VPP 边界缺陷修复与稳健性加固**：
+  - 修复 `VideoVppHook.readBatteryTempC()` 在普通非 root 视频应用内读取 `/sys/class/power_supply/battery/temp` 触发 SELinux 拒绝而固定兜底 `30.0°C` 的问题，改为优先读取免权限粘性广播 `Intent.ACTION_BATTERY_CHANGED` (`BatteryManager.EXTRA_TEMPERATURE / 10f`)，实机恢复真实电池温控熔断；
+  - `post-fs-data.sh` 第 8 步 `/system_ext/app` overlay 挂载增加 `[ -f /system_ext/app/TB710GPPBridge/TB710GPPBridge.apk ]` 软重启幂等判重；
+  - 对齐 `GameAssistantHook` 加载日志版本号为 `v1.1.4`，并在 WebUI / README 补充倍速观看建议临时关闭「全局插帧」的防掉帧提示。
+
 ## v1.1.3 (2026-12-29)
 - **彻底摆脱 metamodule 依赖 + 与主线 `/product/app` 零竞态**：删除模块内 `system/` 目录，桥接 APK 迁至 `files/TB710GPPBridge.apk`，由 `post-fs-data.sh` 第 8 步以纯内存只读 `overlay` 自主挂载至 `/system_ext/app/TB710GPPBridge/TB710GPPBridge.apk`；原生 `ksud 3.3.1`（无 `magic_mount_rs`）与有 metamodule 设备 100% 通用，零弹窗、0 条 SELinux AVC。
 - **消除假阳性 `lsp_sync=OK`**：`tb710_sync_lsp_scope.sh` 新增 `--require-mounted` 真实挂载校验与 `--preinstall` 预注册模式。

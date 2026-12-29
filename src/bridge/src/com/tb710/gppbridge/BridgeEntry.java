@@ -4,7 +4,7 @@ import de.robv.android.xposed.IXposedHookLoadPackage;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 /**
- * TB710FU MagicOS 10 Unified Bridge Entry (v1.1.3).
+ * TB710FU MagicOS 10 Unified Bridge Entry (v1.1.4).
  * - com.hihonor.gameassistant -> GameAssistantHook (native "帧画" sidebar tab, zero-game-injection bridge)
  * - Scoped video player apps  -> VideoVppHook (Qualcomm native VPP AIS 2x + CVP FRC MediaCodec injection)
  * - ZERO game process injection (games are never added to LSPosed scope and are hard-blocked).

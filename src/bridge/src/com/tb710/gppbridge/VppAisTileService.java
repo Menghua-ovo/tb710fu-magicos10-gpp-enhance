@@ -1,14 +1,33 @@
 package com.tb710.gppbridge;
 
+import android.database.ContentObserver;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
 
 public class VppAisTileService extends TileService {
+    private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
+    private ContentObserver mObserver;
+
     @Override
     public void onStartListening() {
         super.onStartListening();
+        registerObserver();
         syncTile();
+    }
+
+    @Override
+    public void onStopListening() {
+        unregisterObserver();
+        super.onStopListening();
+    }
+
+    @Override
+    public void onDestroy() {
+        unregisterObserver();
+        super.onDestroy();
     }
 
     @Override
@@ -20,6 +39,33 @@ public class VppAisTileService extends TileService {
         } catch (Throwable ignored) {
         }
         syncTile();
+    }
+
+    private void registerObserver() {
+        if (mObserver != null) return;
+        try {
+            mObserver = new ContentObserver(MAIN_HANDLER) {
+                @Override
+                public void onChange(boolean selfChange) {
+                    syncTile();
+                }
+            };
+            getContentResolver().registerContentObserver(
+                    Settings.Global.getUriFor(VideoVppHook.KEY_AIS_ENABLE),
+                    false,
+                    mObserver);
+        } catch (Throwable ignored) {
+            mObserver = null;
+        }
+    }
+
+    private void unregisterObserver() {
+        if (mObserver == null) return;
+        try {
+            getContentResolver().unregisterContentObserver(mObserver);
+        } catch (Throwable ignored) {
+        }
+        mObserver = null;
     }
 
     private void syncTile() {

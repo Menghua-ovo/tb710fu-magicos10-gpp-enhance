@@ -253,8 +253,8 @@
           <svg class="ic" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r="0.9"/><circle cx="18" cy="13" r="0.9"/></svg>
         </div>
         <div class="brand-text">
-          <div class="brand-title">TB710FU 高通原生超分插帧与 HDR/VPP 增强 v1.1.3</div>
-          <div class="brand-sub">MagicOS 10 · SGSR v1 + 游戏 HDR + HTP G-FRC + 视频 VPP AIS/FRC</div>
+          <div class="brand-title">TB710FU 高通原生超分插帧与 HDR/VPP 增强 v1.1.4</div>
+          <div class="brand-sub">MagicOS 10 · SGSR v1 + highp Pro HDR + HTP G-FRC + 视频 VPP + 全局插帧磁贴</div>
         </div>
       </div>
       <button class="btn" id="btnRefresh" type="button">
@@ -308,7 +308,27 @@
     <section class="tab-panel active" id="tab-global">
       <!-- 游戏内原生帧画页提示 -->
       <div class="notice">
-        <strong>游戏管家原生「帧画」独立页已就绪</strong>：已移除原版「福利」页，在「性能」与「工具」之间原生嵌入 <strong>「帧画」</strong> 页（无居中弹窗遮挡，右侧 72% 游戏画面完全无遮挡无压暗）。支持 0.35 秒实机热切 <strong>超帧倍率 / SGSR 锐化 / 6 档 HDR 视效 + 6 滑块精调 + 全局 50/50 左右分屏对比</strong>（零游戏注入）。
+        <strong>v1.1.4 Pro GameVisual/HDR 与控制中心「全局插帧」磁贴已就绪</strong>：全链路升级 <code>highp</code> (FP32) + 先调色后叠 SGSR 锐化 + <code>1.0px</code> CAS 无光晕清晰度 + 浅灰白底 UI 防爆白保护；下拉控制中心可随时点按 <strong>「全局插帧」</strong> 快捷磁贴 0.35 秒热停/恢复游戏与视频插帧（零游戏注入）。
+      </div>
+
+      <!-- 全局插帧总闸门（与控制中心快捷磁贴双向联动） -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <svg class="ic" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>全局插帧总开关（与控制中心「全局插帧」磁贴双向联动）</span>
+          </div>
+          <span class="pill pill-ok" id="globalFrcPill">已开启</span>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="row-info">
+              <div class="row-title">启用全局硬件插帧（游戏 G-FRC + 视频 VPP FRC）</div>
+              <div class="row-desc">关闭后 0.35 秒内热停运行中游戏插帧（切回 1× 原生帧率，保留 SGSR 超分与 HDR）并自动记忆暂停视频补帧；再次开启无缝恢复各自配置。</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="swGlobalFrc" checked /><span class="slider"></span></label>
+          </div>
+        </div>
       </div>
 
       <!-- 全游戏感知 HDR 引擎 -->
@@ -462,7 +482,7 @@
           <div class="row">
             <div class="row-info">
               <div class="row-title">视频光流插帧（CVP FRC 动态补帧）</div>
-              <div class="row-desc">对 24/25/30fps 硬解视频（最高 1080p）实时光流补帧；自动跳过视频通话与低延迟远程串流（low-latency）。</div>
+              <div class="row-desc">对 24/25/30fps 硬解视频（最高 1080p）实时光流补帧；自动跳过视频通话与低延迟远程串流（low-latency）。1.5×/2.0× 倍速播放时建议下拉点「全局插帧」临时暂停补帧以防掉帧。</div>
             </div>
             <label class="switch"><input type="checkbox" id="swVppFrc" /><span class="slider"></span></label>
           </div>
@@ -670,7 +690,9 @@
     { pkg: "com.pikcloud.pikpak", name: "PikPak 网盘" },
     { pkg: "com.quark.browser", name: "夸克浏览器" },
     { pkg: "com.android.chrome", name: "Chrome" },
-    { pkg: "com.microsoft.emmx", name: "Edge 浏览器" }
+    { pkg: "com.microsoft.emmx", name: "Edge 浏览器" },
+    { pkg: "mark.via", name: "Via 浏览器" },
+    { pkg: "mark.via.gp", name: "Via 浏览器 (GP)" }
   ];
 
   const GAME_LABELS = {
@@ -725,11 +747,11 @@
   const HDR_LABELS = { "0": "默认原画", "1": "自然 HDR", "2": "鲜艳通透", "3": "暗区夜视 FPS", "4": "电影青橙 HDR", "5": "暖纸护眼", "6": "自定义微调" };
   const HDR_DESC = {
     "0": "<strong>默认原画（SDR 旁路）</strong>：零额外采样开销；进游戏后可在「帧画」页随时切换视效与 50/50 分屏对比。",
-    "1": "<strong>自然 HDR（推荐）</strong>：去灰雾宽核清晰 + 中高光立体舒展 + 护肤自然增艳（24/16/16/0/14/28），通透耐看不刺眼。",
-    "2": "<strong>鲜艳通透（Vivid Clear）</strong>：广色域级色彩张力 + 强宽核去雾对比（42/14/20/0/8/44），二次元与大世界特效立显通透。",
-    "3": "<strong>暗区夜视 FPS</strong>：指数级暗部强提亮 + 高局部微对比（14/68/18/0/22/55），暗角与阴影敌人清晰可见且不发灰。",
-    "4": "<strong>电影青橙 HDR</strong>：好莱坞冷青暗场 + 暖金高光分离色调 + 影院深对比（28/8/26/-16/14/26），剧情过场氛围拉满。",
-    "5": "<strong>暖纸护眼</strong>：显著降蓝光暖色温 + 高光柔化微压白点（-10/10/-10/34/48/0），夜间长时间游玩护眼防眩光。",
+    "1": "<strong>自然 HDR（推荐）</strong>：highp UI 防爆白 S 曲线 + 1.0px 无光晕清晰 + 护肤自然增艳（16/12/14/0/16/18），白底文字清晰可读、SGSR 锐度零衰减。",
+    "2": "<strong>鲜艳通透（Vivid Clear）</strong>：高饱和防溢出润色 + 通透立体对比（28/10/18/-4/12/26），鲜活清透且绝不发荧光刺眼。",
+    "3": "<strong>暗区夜视 FPS</strong>：真暗区（y &lt; 0.22）精准提亮 + 1.0px 精细微锐化（10/48/10/0/18/28），暗角敌人清晰且不冲淡亮底 UI。",
+    "4": "<strong>电影青橙 HDR</strong>：克制冷青暗场 + 暖金中亮分离色调 + 白底 UI 防染色（18/8/20/-10/18/16），影院氛围高级耐看。",
+    "5": "<strong>暖纸护眼</strong>：柔和抗蓝光暖色温 + 平滑高光柔化（-8/6/-6/24/38/0），夜间长时间游玩舒适护眼。",
     "6": "<strong>自定义微调</strong>：由游戏内「帧画」页 6 滑块实时驱动。"
   };
   const SGSR_LABELS = { "0": "关闭", "1": "均衡", "2": "锐利", "3": "分屏 A/B" };
@@ -739,6 +761,7 @@
   let writeChain = Promise.resolve();
 
   const state = {
+    globalFrc: true,
     mult: 2, baseFps: 60, res: "2560x1600", sgsr: "2", hdr: "0",
     perApp: []
   };
@@ -794,6 +817,14 @@
   }
 
   function updateGlobalUI() {
+    const swGf = document.getElementById("swGlobalFrc");
+    const pillGf = document.getElementById("globalFrcPill");
+    if (swGf) swGf.checked = state.globalFrc;
+    if (pillGf) {
+      pillGf.textContent = state.globalFrc ? "已开启" : "已暂停";
+      pillGf.className = "pill " + (state.globalFrc ? "pill-ok" : "pill-warn");
+    }
+
     setSegActive("segMult", state.mult);
     setSegActive("segBaseFps", state.baseFps);
     setSegActive("segRes", state.res);
@@ -840,10 +871,10 @@
     const sgsrLabel = SGSR_LABELS[state.sgsr] || "锐利";
     document.getElementById("srModePill").textContent = `${resLabel} · ${sgsrLabel}`;
 
-    const frcTxt = state.mult === 1 ? "1×" : `${state.baseFps}→${Math.min(target, 144)}`;
+    const frcTxt = !state.globalFrc ? "已暂停" : (state.mult === 1 ? "1×" : `${state.baseFps}→${Math.min(target, 144)}`);
     document.getElementById("valFrc").textContent = `${frcTxt} · ${resLabel}`;
     document.getElementById("subFrc").textContent = `SGSR ${sgsrLabel} · HDR ${HDR_LABELS[state.hdr] || "关闭"}`;
-    setDot("dotFrc", target > 144 ? "dot-red" : "dot-green");
+    setDot("dotFrc", !state.globalFrc ? "dot-amber" : (target > 144 ? "dot-red" : "dot-green"));
   }
 
   function updateVppUI() {
@@ -1048,6 +1079,7 @@
       'echo "MOUNT_LOG=$(tr "\\n" " " < /mnt/tb710_gpp/status.log 2>/dev/null)"',
       "echo APP_CNT=$(wc -l < /mnt/tb710_gpp/gpp_app_list 2>/dev/null || echo 0)",
       'echo "LIVE_PROPS=en=$(getprop vendor.gpp.frc.enable) fac=$(getprop vendor.gpp.frc.interp.factor) res=$(getprop vendor.gpp.maxw)x$(getprop vendor.gpp.maxh) sgsr=$(getprop vendor.gpp.sgsr.enable) hdr=$(getprop vendor.gpp.hdr.enable) hdrp=$(getprop vendor.gpp.hdr.params) dyn=$(getprop vendor.gpp.dynamic.settings.enable)"',
+      "echo GLOBAL_FRC=$(settings get global tb710_global_frc_enable 2>/dev/null || echo 1)",
       "echo VPP_AIS=$(settings get global tb710_vpp_ais_enable 2>/dev/null || echo 1)",
       "echo VPP_FRC=$(settings get global tb710_vpp_frc_enable 2>/dev/null || echo 1)",
       "echo VPP_INTERP=$(settings get global tb710_vpp_frc_interp 2>/dev/null || echo 2X)",
@@ -1119,6 +1151,7 @@
       const s = l.trim(); if (!s || s.startsWith("#")) return;
       const eq = s.indexOf("="); if (eq > 0) gmap[s.slice(0, eq).trim()] = s.slice(eq + 1).trim();
     });
+    state.globalFrc = kv.GLOBAL_FRC !== "0";
     state.mult = [1, 2, 3, 4].includes(Number(gmap.interp_mult)) ? Number(gmap.interp_mult) : 2;
     state.baseFps = [30, 45, 60, 72].includes(Number(gmap.base_fps)) ? Number(gmap.base_fps) : 60;
     const tw = Number(gmap.target_w || 2560), th = Number(gmap.target_h || 1600);
@@ -1192,6 +1225,25 @@
   document.getElementById("btnRefresh").addEventListener("click", () => refreshDashboard(false));
 
   // Tab 1 绑定
+  document.getElementById("swGlobalFrc").addEventListener("change", (e) => {
+    state.globalFrc = e.target.checked;
+    const nextVal = state.globalFrc ? 1 : 0;
+    const flagDir = "/data/user/0/com.tb710.gppbridge/files";
+    const flagPath = flagDir + "/global_frc.flag";
+    let cmd = "";
+    if (!state.globalFrc) {
+      const prevVpp = vpp.frc ? 1 : 0;
+      vpp.frc = false;
+      cmd = `settings put global tb710_global_frc_prev_vpp ${prevVpp} && settings put global tb710_vpp_frc_enable 0 && settings put global tb710_global_frc_enable 0`;
+    } else {
+      cmd = `_pv=$(settings get global tb710_global_frc_prev_vpp 2>/dev/null); [ "$_pv" = "0" ] && _nv=0 || _nv=1; settings put global tb710_vpp_frc_enable "$_nv" && settings put global tb710_global_frc_enable 1`;
+    }
+    cmd += ` && if [ -d /data/user/0/com.tb710.gppbridge ]; then _ug=$(stat -c %u:%g /data/user/0/com.tb710.gppbridge 2>/dev/null || echo 0:0); mkdir -p ${flagDir}; printf "${nextVal}\\n" > ${flagPath}; chown "$_ug" ${flagDir} ${flagPath} 2>/dev/null || true; chmod 0644 ${flagPath} 2>/dev/null || true; fi`;
+    updateGlobalUI();
+    updateVppUI();
+    enqueueWrite(state.globalFrc ? "全局插帧已开启（游戏与视频插帧恢复）" : "全局插帧已暂停（保留 SGSR 超分与 HDR）", cmd, () => refreshDashboard(true));
+  });
+
   document.querySelectorAll("#segHdr .seg-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       state.hdr = btn.dataset.val; updateGlobalUI();

@@ -2,10 +2,13 @@ package com.tb710.gppbridge;
 
 import android.app.Application;
 import android.content.ContentResolver;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.media.MediaCodec;
 import android.media.MediaCrypto;
 import android.media.MediaDescrambler;
 import android.media.MediaFormat;
+import android.os.BatteryManager;
 import android.os.Build;
 import android.provider.Settings;
 import android.util.Log;
@@ -26,7 +29,7 @@ import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 /**
- * TB710FU MagicOS 10 Qualcomm Native VPP Video Super-Resolution (AIS 2x) + Optical-Flow FRC Hook (v1.1.0).
+ * TB710FU MagicOS 10 Qualcomm Native VPP Video Super-Resolution (AIS 2x) + Optical-Flow FRC Hook (v1.1.4).
  * Injects Qualcomm Codec2 VPP MediaFormat keys into c2.qti.* hardware video decoders ONLY.
  * Zero injection into games, cameras, screen recorders, IM apps, or low-latency remote streaming.
  */
@@ -179,6 +182,23 @@ public class VideoVppHook implements IXposedHookLoadPackage {
         long now = System.currentTimeMillis();
         if (now - sLastTempMs < 5000L) return sCachedTempC;
         sLastTempMs = now;
+        // Prefer standard permission-free sticky broadcast (works in all unprivileged video app processes under Enforcing SELinux)
+        try {
+            Class<?> atCls = Class.forName("android.app.ActivityThread");
+            Application app = (Application) atCls.getMethod("currentApplication").invoke(null);
+            if (app != null) {
+                Intent bat = app.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                if (bat != null) {
+                    int raw = bat.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Integer.MIN_VALUE);
+                    if (raw > -500 && raw < 1500) {
+                        sCachedTempC = raw / 10.0f;
+                        return sCachedTempC;
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        // Fallback to sysfs if Application context is temporarily unavailable
         BufferedReader br = null;
         try {
             br = new BufferedReader(new FileReader("/sys/class/power_supply/battery/temp"));

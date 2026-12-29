@@ -1,7 +1,7 @@
 #!/system/bin/sh
 ui_print "=============================================="
 ui_print " TB710FU MagicOS 10 高通原生超分/插帧/HDR/VPP"
-ui_print " 版本: v1.1.3 (零改分区 · 零游戏注入 · 零弹窗 · 零 metamodule 依赖)"
+ui_print " 版本: v1.1.4 (零改分区 · 零游戏注入 · 零弹窗 · 零 metamodule 依赖)"
 ui_print "=============================================="
 
 # 1. 严格机型与底层二进制防误刷门禁
@@ -126,6 +126,7 @@ com.android.chrome
 com.microsoft.emmx
 com.UCMobile
 mark.via
+mark.via.gp
 com.mxtech.videoplayer.ad
 com.mxtech.videoplayer.pro
 org.videolan.vlc
@@ -160,10 +161,10 @@ if [ "$(getprop sys.boot_completed)" = "1" ]; then
 fi
 
 ui_print "----------------------------------------------"
-ui_print " [完成] 请重启平板激活 v1.1.3 全部功能："
-ui_print " 1) 荣耀游戏管家原版「福利」页替换为原生「帧画」页"
-ui_print "    （性能|帧画|工具，灰黑橙白原厂风，右侧 72% 画面零遮挡）"
-ui_print " 2) 桥接 APK 升级为纯内存 /system_ext/app ro overlay 自挂载"
-ui_print "    兼容原生 KSU 3.x（无需 metamodule）且与主线零冲突、零弹窗"
-ui_print " 3) 视频 VPP 实机验真 720p->1440p AIS 2x + 30->60fps FRC 并发"
+ui_print " [完成] 请重启平板激活 v1.1.4 全部功能："
+ui_print " 1) 全新 highp (FP32) Pro GameVisual/HDR：零白底 UI 过曝、零变糊、"
+ui_print "    1.0px CAS 无光晕微锐化 + SGSR 锐度 100% 保留 + 关闭 VPP 空闲休眠闪屏"
+ui_print " 2) 控制中心新增「全局插帧」快捷磁贴（与视频超分/插帧并列三磁贴），"
+ui_print "    0.35s 零开销热停/恢复游戏与视频插帧（保留 SGSR 超分与 HDR）"
+ui_print " 3) 荣耀游戏管家原生「帧画」页 + 纯内存 /system_ext/app ro overlay 自挂载"
 ui_print "----------------------------------------------"

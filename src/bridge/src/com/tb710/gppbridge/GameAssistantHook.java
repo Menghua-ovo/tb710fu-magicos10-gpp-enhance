@@ -35,7 +35,7 @@ import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 /**
- * TB710FU MagicOS 10 Honor GameAssistant Sidebar Zero-Game-Injection Bridge (v1.1.1).
+ * TB710FU MagicOS 10 Honor GameAssistant Sidebar Zero-Game-Injection Bridge (v1.1.4).
  * - Replaces Honor GameAssistant's native "福利" (Welfare) tab & page with our native "帧画" page!
  * - Reorders left rail to: 性能 | 帧画 | 工具 (zero center popup, zero screen dimming!).
  * - Clicking HDR on 性能 tab jumps natively straight to the 帧画 tab (fixed for Kotlin coroutines).
@@ -92,7 +92,7 @@ public class GameAssistantHook implements IXposedHookLoadPackage {
         String apkPath = (lpparam.appInfo != null) ? lpparam.appInfo.sourceDir : null;
         File cacheDir = new File("/data/user/0/" + TARGET_PKG + "/files");
         DexLocator loc = DexLocator.resolve(apkPath, cacheDir);
-        XposedBridge.log(TAG + "v1.1.1 loaded into " + lpparam.processName + " | " + loc);
+        XposedBridge.log(TAG + "v1.1.4 loaded into " + lpparam.processName + " | " + loc);
 
         hookApplicationContext(cl);
         hookUserClickTracker(cl);

@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# TB710FU MagicOS 10 GPP + SGSR + HDR + VPP Enhance (v1.1.1) - uninstall.sh
+# TB710FU MagicOS 10 GPP + SGSR + HDR + VPP Enhance (v1.1.4) - uninstall.sh
 # 纯净零残留卸载：绝不触碰主线模块 tb710_magicos10_aio 及任何系统分区文件。
 
 PKG=com.tb710.gppbridge
@@ -32,7 +32,8 @@ rm -f /data/user/0/com.hihonor.gameassistant/files/tb710_gpp_bridge.conf \
       /data/user/0/com.hihonor.gameassistant/files/tb710_hook_cache.conf.tmp 2>/dev/null || true
 am force-stop com.hihonor.gameassistant 2>/dev/null || true
 
-for _k in tb710_vpp_initialized tb710_vpp_ais_enable tb710_vpp_frc_enable \
+for _k in tb710_global_frc_enable tb710_global_frc_prev_vpp \
+          tb710_vpp_initialized tb710_vpp_ais_enable tb710_vpp_frc_enable \
           tb710_vpp_frc_interp tb710_vpp_frc_level tb710_vpp_allow_60_frc \
           tb710_vpp_demo_split tb710_vpp_scope_mode tb710_vpp_temp_limit \
           tb710_vpp_whitelist; do
