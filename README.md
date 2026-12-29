@@ -125,7 +125,7 @@
 <details>
 <summary><b>点击展开：全链路 highp (FP32) 七段式单 Pass 着色管线详解（Pro GameVisual/HDR v1.1.4）</b></summary>
 
-在 [libMotionEngine.so](bin/libMotionEngine.so) 的片元着色器中，全面升级为 FP32 `highp float` 并严格执行**先调色、后叠加 SGSR 边缘高频增量**（`15` 帧动态轮询属性，守护 `0.35s` 热推）：
+在 `libMotionEngine.so`（源码：[sgsr_motion_engine.c](src/sgsr/sgsr_motion_engine.c)）的片元着色器中，全面升级为 FP32 `highp float` 并严格执行**先调色、后叠加 SGSR 边缘高频增量**（`15` 帧动态轮询属性，守护 `0.35s` 热推）：
 
 1. **SGSR 高频边缘细节预提取（`computeSGSRDeltaY`）**：独立计算 SGSR v1 12-tap `textureGather` 的纯净亮度增量 `deltaY`，待视效映射完成后再带高光防过冲保护叠回，**开 HDR 后锐度 100% 不掉**。
 2. **真暗部精准提亮（`Shadow Lift`）**：严格收敛于 `y < 0.22` 真暗区，暗角细节与敌人清晰可见，对浅灰文字与白底 UI 零冲淡。
@@ -208,6 +208,6 @@
 
 ### 免责声明
 
-- 本模块仅供个人技术学习与研究使用，请勿用于任何商业或违规用途。
+- 本项目完全免费并基于 [GNU GPL-2.0](./LICENSE) 协议按「原样（AS-IS）」开源，不附带任何明示或暗示担保；请勿在任何第三方渠道付费购买谨防受骗，亦请勿将本模块用于任何违法违规用途。
 - 尽管本模块严格遵循零游戏进程注入、零修改系统分区、零写入 `persist.*` 与 SELinux `Enforcing` 设计原则，任何 Root 与系统级底层修改仍可能因系统底包升级、环境差异或第三方模块冲突导致异常；刷入前请做好重要数据备份，并确认具备 Fastboot / Recovery / KernelSU 安全模式救砖条件。
 - 长时间开启高分辨率超分、硬件光流插帧或视频 VPP 并发会增加 SoC 负载与机身发热，请结合散热条件合理使用，切勿随意绕过温控保护；使用本模块产生的一切风险与后果均由使用者自行承担。
