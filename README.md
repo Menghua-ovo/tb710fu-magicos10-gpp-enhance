@@ -1,15 +1,29 @@
 # TB710FU MagicOS 10 高通原生超分插帧与 HDR/VPP 增强模块 (`v1.2.0`)
 
-专为 **联想拯救者 Y700 四代 / TB710FU（SM8650Q `pineapple`，移植 MagicOS 10）** 打造的纯内存系统级画质与帧率增强模块。
+专为 **联想拯救者 Y700 四代 / TB710FU（SM8650Q `pineapple`，移植 MagicOS 10）** 打造的纯内存系统级画质与帧率增强模块。  
+支持 **全游戏高通原生超分（SGSR v1）+ 硬件光流插帧（Hexagon HTP v75 G-FRC）+ 感知 HDR 视效 + 视频原生 VPP 超分补帧（含 PiliPlus / 荣耀视频）**，全程**零游戏进程注入、零改系统分区、零 `persist.*`、SELinux `Enforcing`**。
+
+---
+
+## 快速上手（安装要求与 3 步激活）
+
+- **适用环境**：联想 TB710FU（SM8650Q）移植 **MagicOS 10**，已安装 **KernelSU**（原生 `ksud 3.x` 开箱即用，零 metamodule 依赖）与 **LSPosed**（仅作用于荣耀游戏管家与视频应用，**绝不勾选任何游戏**）。
+- **激活步骤**：
+  1. 在 KernelSU 管理器刷入 `TB710FU_MagicOS10_GPP_Enhance_v1.2.0.zip`（内置机型与底包双门禁防误刷）并**重启平板**；
+  2. 打开本模块的 **KSU WebUI**，顶部可直接点击 **「甜点预设一键套用」**（推荐：`2560×1600 + 2× 60→120fps + SGSR 锐利`）与 **「一键添加控制中心磁贴」**（`全局插帧` / `视频超分 AIS` / `视频插帧 FRC`）；
+  3. 若发现未生效，点击 WebUI 的 **「一键深度体检」**（10 项全链路检测 + 一键自愈修复，自动排查系统锁 60Hz、省电模式、侧边栏覆盖冲突、LSPosed 作用域等问题）。
+- **任意游戏如何启用？**
+  - 高通 `gppservice` 仅对 `/system_ext/etc/gpp_app_list` 内的包名生效。本模块已内置 30+ 热门 60 帧二游/开放世界游戏名单；
+  - 若想为其他任意游戏开启超分/插帧/HDR，只需在 WebUI **「统一游戏管理」** 中将其加入名单（或在荣耀游戏管家侧边栏开启一次后重启该游戏），模块会自动热同步名单，无需刷机重启。
 
 ---
 
 ## 核心特性总览
 
-1. **零游戏进程注入 · 纯硬件并发管线**
-   - **GPU 超分 & 防死锁护航**：自研 29 KB 单 Pass GLES 3.2 `libMotionEngine.so`（Qualcomm SGSR v1 12-tap `textureGather` + 边缘自适应锐化 + UBWC NV12 直出 + 内置 `gpp_teardown_watchdog` 针对 `libgppvppgfrcplussession.so` 无超时 `flushsync/processFlush_l` 的 1200ms 死锁护航），支持 `原生 1:1 / 2240×1400 / 2560×1600 / 3200×2000`。
+1. **零游戏进程注入 · 纯硬件并发管线 · 防退出死锁护航**
+   - **GPU 超分 & 死锁护航**：自研 29 KB 单 Pass GLES 3.2 `libMotionEngine.so`（Qualcomm SGSR v1 12-tap `textureGather` + 边缘自适应锐化 + UBWC NV12 直出），内置 **`gpp_teardown_watchdog`**（针对高负载切后台/退出游戏时 `libgppvppgfrcplussession.so` 无超时 `flushsync`/`processFlush_l` 竞态死锁提供 1200ms 超时与让锁脱困），支持 `原生 1:1 / 2240×1400 / 2560×1600 / 3200×2000`。
    - **HTP 硬件插帧**：通过纯内存 `bind-mount` 唤醒高通 Hexagon HTP v75 原生 G-FRC（`libvppcommon.so` `soc_id=696→557` + `libgppvppgfrcplussession.so` 16 处校验热补丁），支持 `1× / 2× / 3× / 4×` 游戏内实时热切。
-   - **绝对安全底线**：永不向任何游戏进程注入代码/Hook/LSPosed 作用域；永不改动系统分区；永不写 `persist.*`；全程保持 SELinux **`Enforcing`**。
+   - **绝对安全底线**：永不向任何游戏进程注入代码/Hook/LSPosed 作用域；永不改动系统分区；永不写 `persist.*`；全程保持 SELinux **`Enforcing`**（本模块 0 条 SELinux AVC）。
 
 2. **荣耀游戏管家原生「帧画」独立页（零遮挡 · 原厂灰黑橙白视觉）**
    - 直接移除荣耀游戏管家原版「福利」页，在左侧栏 **`性能`** 与 **`工具`** 之间原生嵌入独立 **`帧画`** 页。
@@ -17,21 +31,26 @@
    - 视觉配色 100% 对齐荣耀原厂侧边栏：**深灰黑卡片底（`#242426`）+ 荣耀活力橙高亮标签（`#FA782D`）+ 纯白文字（`#FFFFFF`）**。
    - 内置免升级失效的 `DexLocator` 自动扫描器，抗荣耀游戏管家版本更新。
 
-3. **高通原生 VPP 视频 AI 超分与光流补帧（实机并发验真）**
-   - 在 `video_system_specs.json` 注册本机原厂 `libqc2vppfilter.so`，通过作用域严格限定的 `MediaCodec` 桥接为硬解视频注入 **AIS 2× AI 超分** + **CVP FRC 光流补帧（2×/3×/4×）** + **50/50 硬件分屏 DEMO**。
+3. **高通原生 VPP 视频 AI 超分与光流补帧（Java + NDK 双链路全覆盖）**
+   - 在 `video_system_specs.json` 注册本机原厂 `libqc2vppfilter.so`，通过作用域严格限定的桥接为硬解视频注入 **AIS 2× AI 超分** + **CVP FRC 光流补帧（2×/3×/4×）** + **50/50 硬件分屏 DEMO**。
    - **TB710FU 实机压测数据**（`c2.qti.avc.decoder` 输入 `1280×720@30fps`）：
      - 仅 AIS 2×：`1280×720` → **`2560×1440`**（`60 → 59` 帧）；
      - 仅 FRC 2×：`1280×720@30fps` → **`1280×720@60fps`**（`60 → 114` 帧）；
      - **AIS 2× + FRC 2× 并发**：`1280×720@30fps` → **`2560×1440@60fps`**（`60 → 112` 帧）。
-   - **Java + NDK 双链路全覆盖**：
-     - 标准 Android Java `MediaCodec + Surface` 播放器（如 B 站官方、抖音、YouTube、腾讯视频、爱奇艺、MX Player、Via/Chrome/Edge 等）自动命中；
-     - 新增纯 C ARM64 15 KB `libtb710_vpp_ndk.so`（零代码段篡改 ELF GOT/PLT Hook `libmediandk.so`），打通 **PiliPlus (`libmpv.so`)** 与 **荣耀视频 (`HnAVFoundation` `libalita*.so`)** 原生 NDK `AMediaCodec` 硬解直通高通 VPP；
-     - **倍速播放自动防掉帧**：实时监测送帧速率与 `operating-rate`，切 1.5× / 2.0× 倍速自动热切 `FRC_MODE_OFF` 避免掉帧，降回 1.0× 自动秒恢插帧；
-     - 配备控制中心快捷磁贴（**`全局插帧`** / `视频超分 AIS` / 可选 `视频插帧 FRC`）、免权限真实电池温控熔断与 KSU WebUI 10 项一键深度体检自愈。
+   - **主流播放器全打通**：
+     - **Java `MediaCodec` 链路**：B 站官方、抖音、YouTube、腾讯视频、爱奇艺、MX Player、Via/Chrome/Edge 等自动命中；
+     - **原生 C ARM64 NDK 链路**：新增 16 KB 自包含 `libtb710_vpp_ndk.so`（真 4KB 页对齐内置 APK，零代码段篡改 ELF GOT/PLT Hook `libmediandk.so`，通过 `Surface`/`Activity.onResume` 零副作用补扫 + C 层轻量守望线程接管，不碰 `loadLibrary` 彻底规避 Flutter 冲突），打通 **PiliPlus (`libmpv.so`)** 与 **荣耀视频 (`HnAVFoundation` `libalita*.so`)** 原生硬解直通高通 VPP；
+     - **1.5× / 2.0× 倍速动态自动防掉帧**：Java（含 Android 11+ BlockModel `QueueRequest` 与 `dequeueOutputBuffer`）与 NDK 双端采用 B 帧安全 `maxPtsUs` 滑动窗口实时监测播放速率，切倍速自动热切 `FRC_MODE_OFF`（保留 AIS 超分不断流），降回 1.0× 自动秒恢插帧；
+     - **三枚控制中心快捷磁贴 + 真实电池温控熔断**：内置 **`全局插帧`**（游戏 + 视频联动总闸，关闭时游戏切 1× 保留超分与 HDR）、`视频超分 AIS`、`视频插帧 FRC` 实时联动，且通过免权限系统广播读取真实电池温度执行高温自动熔断。
 
-4. **零 metamodule 依赖纯内存自挂载 + 零安装弹窗 + 自动启用并勾选 LSPosed 作用域**
-   - 桥接 APK 存放于模块 `files/TB710GPPBridge.apk`，由 `post-fs-data.sh` 通过纯内存只读 `overlay` 自主挂载至 **`/system_ext/app/TB710GPPBridge/TB710GPPBridge.apk`**（零 `pm install`、彻底告别荣耀「来自 PC 工具」弹窗、不依赖 `magic_mount_rs`、原生 `ksud 3.x` 开箱即用、且与主线模块 `/product/app` 等挂载完全零冲突）。
-   - 内置基于系统 `/system/lib64/libsqlite.so` 的轻量二进制 `bin/tb710_lsp_scope`，开机严格校验 `/system_ext/app/TB710GPPBridge/TB710GPPBridge.apk` 真实存在后再自动在 LSPosed 中启用模块并勾选作用域（严禁任何游戏入列）。
+4. **全新 KSU WebUI（甜点置顶 · 合并游戏管理 · 10 项一键深度体检自愈）**
+   - 首屏置顶 **TB710FU 实测甜点预设** 与 **控制中心磁贴一键添加**；
+   - 合并游戏名单与单游戏覆盖为 **统一游戏管理面板**，清晰展示 `侧边栏覆盖中` 标记并支持一键重置；
+   - 内置 **10 项一键深度体检与自愈修复**，针对常见设置误区（锁 60Hz、省电模式、全局插帧暂停、侧边栏冲突、挂载/权限/LSPosed 作用域异常）直接给出原因与一键修复按钮。
+
+5. **零 metamodule 依赖纯内存自挂载 + 零安装弹窗 + 自动启用 LSPosed 作用域**
+   - 桥接 APK 存放于模块 `files/TB710GPPBridge.apk`，由 `post-fs-data.sh` 通过纯内存只读 `overlay` 自主挂载至 **`/system_ext/app/TB710GPPBridge/TB710GPPBridge.apk`**（零 `pm install`、彻底告别荣耀「来自 PC 工具」弹窗、不依赖 `magic_mount_rs`、与主线模块 `/product/app` 零冲突）。
+   - 内置基于系统 `/system/lib64/libsqlite.so` 的轻量二进制 `bin/tb710_lsp_scope`，开机严格校验桥接 APK 真实挂载后再自动启用并锁定 LSPosed 作用域（仅荣耀游戏管家 + 视频应用，0 游戏）。
 
 ---
 
@@ -91,6 +110,7 @@
   - `vendor.gpp.hdr.enable`（`0..6`）
   - `vendor.gpp.hdr.params`（`"vib,shad,cont,temp,hiso,clar,split"`）
   - `vendor.gpp.frc.interp.factor`（`0=1×, 1=2×, 2=3×, 3=4×`）
+  - `vendor.gpp.deadlock_guard`（`1=开启 teardown 死锁护航，默认开启`）
 
 ## 纯净卸载
 
