@@ -1,13 +1,13 @@
 # TB710FU MagicOS 10 高通原生超分插帧与 HDR/VPP 增强模块 (`v1.2.0`)
 
-专为 **联想拯救者 Y700 四代 / TB710FU（SM8650Q `pineapple`，移植 MagicOS 10）** 打造的纯内存系统级画质与帧率增强模块。  
+专为 **联想小新平板 Pro GT（TB710FU / SM8650Q `pineapple`，移植 MagicOS 10）** 打造的纯内存系统级画质与帧率增强模块。  
 支持 **全游戏高通原生超分（SGSR v1）+ 硬件光流插帧（Hexagon HTP v75 G-FRC）+ 感知 HDR 视效 + 视频原生 VPP 超分补帧（含 PiliPlus / 荣耀视频）**，全程**零游戏进程注入、零改系统分区、零 `persist.*`、SELinux `Enforcing`**。
 
 ---
 
 ## 快速上手（安装要求与 3 步激活）
 
-- **适用环境**：联想 TB710FU（SM8650Q）移植 **MagicOS 10**，已安装 **KernelSU**（原生 `ksud 3.x` 开箱即用，零 metamodule 依赖）与 **LSPosed**（仅作用于荣耀游戏管家与视频应用，**绝不勾选任何游戏**）。
+- **适用环境**：联想小新平板 Pro GT（TB710FU / SM8650Q）移植 **MagicOS 10**，已安装 **KernelSU**（原生 `ksud 3.x` 开箱即用，零 metamodule 依赖）与 **LSPosed**（仅作用于荣耀游戏管家与视频应用，**绝不勾选任何游戏**）。
 - **激活步骤**：
   1. 在 KernelSU 管理器刷入 `TB710FU_MagicOS10_GPP_Enhance_v1.2.0.zip`（内置机型与底包双门禁防误刷）并**重启平板**；
   2. 打开本模块的 **KSU WebUI**，顶部可直接点击 **「甜点预设一键套用」**（推荐：`2560×1600 + 2× 60→120fps + SGSR 锐利`）与 **「一键添加控制中心磁贴」**（`全局插帧` / `视频超分 AIS` / `视频插帧 FRC`）；
