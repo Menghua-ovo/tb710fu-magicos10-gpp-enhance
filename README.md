@@ -143,6 +143,10 @@ Uninstall in KernelSU Manager and reboot: `uninstall.sh` stops the daemon, reset
 - **Bug Reports**: Include your MagicOS 10 port build version, `/mnt/tb710_gpp/status.log`, `/mnt/tb710_gpp/guard.log`, and repro steps. Full history in [CHANGELOG.md](CHANGELOG.md).
 - **Community**: QQ Group [**MagicOS 10 Port (TB710FU)**](https://qm.qq.com/q/s65uJePlgA) (`1070958649`)
 
+## Acknowledgements
+
+- Special thanks to **Enki** (GitHub [**@NandaNg314**](https://github.com/NandaNg314) / Coolapk [**@Enki_Ng**](https://www.coolapk.com/u/3130833)) — his earlier OriginOS 7 module work provided valuable inspiration and reference for this project.
+
 ## License & Disclaimer
 
 - **Original code & artifacts ([GNU GPL-2.0](./LICENSE))**: `src/`, `bin/`, `files/TB710GPPBridge.apk`, `webroot/`, `tools/`, `sepolicy.rule`, and module scripts are licensed under [GNU GPL-2.0](./LICENSE).

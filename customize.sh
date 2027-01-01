@@ -169,4 +169,5 @@ ui_print " 1) 原生 NDK AMediaCodec 拦截（PiliPlus libmpv / 荣耀视频 HnA
 ui_print " 2) 视频 1.5x/2.0x 倍速运行时自动旁路 FRC 防掉帧 + 降回 1x 自动恢复"
 ui_print " 3) gppservice teardown 死锁护航（根治高负载 DestroySurfaceKHR 竞态卡死，零游戏注入）"
 ui_print " 4) 全新 KSU WebUI：甜点置顶 + 合并游戏管理 + 一键添磁贴 + 10 项一键体检自愈"
+ui_print " 特别致谢: Enki (GitHub @NandaNg314 / 酷安 @Enki_Ng)"
 ui_print "----------------------------------------------"

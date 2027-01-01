@@ -176,6 +176,10 @@
 
 ---
 
+## 特别致谢
+
+- 特别感谢 **Enki**（GitHub [**@NandaNg314**](https://github.com/NandaNg314) / 酷安 [**@Enki_Ng**](https://www.coolapk.com/u/3130833)），其先前开发的橘子 7 相关模块为本项目的早期探索与实现提供了宝贵的参考与启发。
+
 ## 开发与维护
 
 由 **酷安 [@使一颗心免于哀伤_](https://www.coolapk.com/u/2890594) / GitHub [@Menghua-ovo](https://github.com/Menghua-ovo)** 开发与维护。
