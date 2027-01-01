@@ -10,18 +10,10 @@
 
 <!-- 第一排：动态实时徽章 -->
 <p>
-  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases/latest">
-    <img src="https://img.shields.io/github/v/release/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&logo=github&label=Release&color=0969da" alt="Latest Release" />
-  </a>
-  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases">
-    <img src="https://img.shields.io/github/downloads/Menghua-ovo/tb710fu-magicos10-gpp-enhance/total?style=flat-square&logo=github&label=Downloads&color=2ea44f" alt="Total Downloads" />
-  </a>
-  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/stargazers">
-    <img src="https://img.shields.io/github/stars/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&logo=github&label=Stars&color=e3b341" alt="GitHub Stars" />
-  </a>
-  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&label=License&color=6e7681" alt="License" />
-  </a>
+  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases/latest"><img src="https://img.shields.io/github/v/release/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&logo=github&label=Release&color=0969da" alt="Latest Release" /></a>
+  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases"><img src="https://img.shields.io/github/downloads/Menghua-ovo/tb710fu-magicos10-gpp-enhance/total?style=flat-square&logo=github&label=Downloads&color=2ea44f" alt="Total Downloads" /></a>
+  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/stargazers"><img src="https://img.shields.io/github/stars/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&logo=github&label=Stars&color=e3b341" alt="GitHub Stars" /></a>
+  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&label=License&color=6e7681" alt="License" /></a>
 </p>
 
 <!-- 第二排：适配环境静态徽章 -->
@@ -35,9 +27,7 @@
 
 <!-- 第三排：社区交流 -->
 <p>
-  <a href="https://qm.qq.com/q/s65uJePlgA">
-    <img src="https://img.shields.io/badge/MagicOS10%20%E7%A7%BB%E6%A4%8D%E4%BA%A4%E6%B5%81%E7%BE%A4%20%28%E5%B0%8F%E6%96%B0%20Pro%20GT%29-1070958649-12B7F5?style=flat-square&logo=qq&logoColor=white" alt="MagicOS10 移植交流群-联想小新progt：1070958649" />
-  </a>
+  <a href="https://qm.qq.com/q/s65uJePlgA"><img src="https://img.shields.io/badge/MagicOS10%20%E7%A7%BB%E6%A4%8D%E4%BA%A4%E6%B5%81%E7%BE%A4%20%28%E5%B0%8F%E6%96%B0%20Pro%20GT%29-1070958649-12B7F5?style=flat-square&logo=qq&logoColor=white" alt="MagicOS10 移植交流群-联想小新progt：1070958649" /></a>
 </p>
 
 <!-- 页内快速导航 -->
