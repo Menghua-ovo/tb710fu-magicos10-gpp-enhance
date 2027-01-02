@@ -28,6 +28,7 @@
 </p>
 
 <p>
+  <a href="https://qm.qq.com/q/8QIkbbEARG"><img height="20" src="https://img.shields.io/badge/Project%20MHT%20QQ%20Community-1139289736-12B7F5?style=flat-square&logo=qq&logoColor=white" alt="QQ Community: Project MHT (1139289736)" /></a>
   <a href="https://qm.qq.com/q/s65uJePlgA"><img height="20" src="https://img.shields.io/badge/MagicOS10%20Port%20QQ%20Group%20(TB710FU)-1070958649-12B7F5?style=flat-square&logo=qq&logoColor=white" alt="QQ Group: 1070958649" /></a>
 </p>
 
@@ -279,7 +280,9 @@ Uninstall in KernelSU Manager and reboot: `uninstall.sh` stops the daemon, reset
 
 - **Maintainer**: GitHub [**@Menghua-ovo**](https://github.com/Menghua-ovo) / Coolapk [**@使一颗心免于哀伤_**](https://www.coolapk.com/u/2890594)
 - **Bug Reports**: Include your MagicOS 10 port build version, `/mnt/tb710_gpp/status.log`, `/mnt/tb710_gpp/guard.log`, and repro steps. Full history in [CHANGELOG.md](CHANGELOG.md).
-- **Community**: QQ Group [**MagicOS 10 Port (TB710FU)**](https://qm.qq.com/q/s65uJePlgA) (`1070958649`)
+- **Community**:
+  - QQ Group [**Project MHT · Menghua Modding Community**](https://qm.qq.com/q/8QIkbbEARG) (`1139289736`) — multi-project open-source & Android modding group maintained by the author (with a dedicated `TB710FU` folder for Xiaoxin Pad Pro GT modules & resources)
+  - QQ Group [**MagicOS 10 Port (TB710FU)**](https://qm.qq.com/q/s65uJePlgA) (`1070958649`) — Xiaoxin Pad Pro GT MagicOS 10 port discussion group
 
 ## Acknowledgements
 
