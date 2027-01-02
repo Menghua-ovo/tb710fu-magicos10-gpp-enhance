@@ -1,6 +1,11 @@
 <div align="center">
 
-<h1>TB710FU MagicOS 10 高通原生超分插帧与 HDR/VPP 增强</h1>
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/repo-hero-zh-dark.svg" />
+    <img src="assets/repo-hero-zh-light.svg" width="100%" alt="TB710FU MagicOS 10 高通原生超分插帧与 HDR/VPP 增强" />
+  </picture>
+</p>
 
 <p><b><a href="README.md">English</a> · 简体中文</b></p>
 

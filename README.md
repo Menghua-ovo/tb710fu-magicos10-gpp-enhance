@@ -1,6 +1,11 @@
 <div align="center">
 
-<h1>TB710FU MagicOS 10 Qualcomm GPP/VPP &amp; HDR Enhancement</h1>
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/repo-hero-en-dark.svg" />
+    <img src="assets/repo-hero-en-light.svg" width="100%" alt="TB710FU MagicOS 10 Qualcomm GPP/VPP &amp; HDR Enhancement" />
+  </picture>
+</p>
 
 <p><b>English · <a href="README_CN.md">简体中文</a></b></p>
 
