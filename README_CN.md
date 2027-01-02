@@ -9,30 +9,29 @@
 
 <p><b><a href="README.md">English</a> · 简体中文</b></p>
 
-<p><b>Menghua-ovo · 联想小新平板 Pro GT（TB710FU / SM8650Q）纯内存系统级画质与帧率增强模块</b></p>
 
 <p>支持 <b>全游戏高通原生超分（SGSR v1）+ 硬件光流插帧（Hexagon HTP v75 G-FRC）+ 感知 HDR 视效 + 视频原生 VPP 超分补帧（含 PiliPlus / 荣耀视频）</b>，全程 <b>零游戏进程注入、零改系统分区、零 <code>persist.*</code>、SELinux <code>Enforcing</code></b>。</p>
 
 <!-- 第一排：动态实时徽章 -->
 <p>
-  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases/latest"><img src="https://img.shields.io/github/v/release/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&logo=github&label=Release&color=0969da" alt="Latest Release" /></a>
-  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases"><img src="https://img.shields.io/github/downloads/Menghua-ovo/tb710fu-magicos10-gpp-enhance/total?style=flat-square&logo=github&label=Downloads&color=2ea44f" alt="Total Downloads" /></a>
-  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/stargazers"><img src="https://img.shields.io/github/stars/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&logo=github&label=Stars&color=e3b341" alt="GitHub Stars" /></a>
-  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&label=License&color=6e7681" alt="License" /></a>
+  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases/latest"><img height="20" src="https://img.shields.io/github/v/release/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&logo=github&label=Release&color=0969da&cacheSeconds=300" alt="Latest Release" /></a>
+  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases"><img height="20" src="https://img.shields.io/github/downloads/Menghua-ovo/tb710fu-magicos10-gpp-enhance/total?style=flat-square&logo=github&label=Downloads&color=2ea44f&cacheSeconds=300" alt="Total Downloads" /></a>
+  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/stargazers"><img height="20" src="https://img.shields.io/github/stars/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&logo=github&label=Stars&color=e3b341&cacheSeconds=300" alt="GitHub Stars" /></a>
+  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/blob/main/LICENSE"><img height="20" src="https://img.shields.io/github/license/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&label=License&color=6e7681&cacheSeconds=300" alt="License" /></a>
 </p>
 
 <!-- 第二排：适配环境静态徽章 -->
 <p>
-  <img src="https://img.shields.io/badge/Device-Lenovo%20TB710FU-e2231a?style=flat-square" alt="Device: Lenovo TB710FU" />
-  <img src="https://img.shields.io/badge/SoC-SM8650Q-3253dc?style=flat-square" alt="SoC: SM8650Q" />
-  <img src="https://img.shields.io/badge/OS-MagicOS%2010%20Port-0969da?style=flat-square" alt="OS: MagicOS 10 Port" />
-  <img src="https://img.shields.io/badge/Framework-KernelSU%20%2B%20LSPosed-4c8bf5?style=flat-square" alt="Framework: KernelSU + LSPosed" />
-  <img src="https://img.shields.io/badge/SELinux-Enforcing-2ea44f?style=flat-square" alt="SELinux: Enforcing" />
+  <img height="20" src="https://img.shields.io/badge/Device-Lenovo%20TB710FU-e2231a?style=flat-square" alt="Device: Lenovo TB710FU" />
+  <img height="20" src="https://img.shields.io/badge/SoC-SM8650Q-3253dc?style=flat-square" alt="SoC: SM8650Q" />
+  <img height="20" src="https://img.shields.io/badge/OS-MagicOS%2010%20Port-0969da?style=flat-square" alt="OS: MagicOS 10 Port" />
+  <img height="20" src="https://img.shields.io/badge/Framework-KernelSU%20%2B%20LSPosed-4c8bf5?style=flat-square" alt="Framework: KernelSU + LSPosed" />
+  <img height="20" src="https://img.shields.io/badge/SELinux-Enforcing-2ea44f?style=flat-square" alt="SELinux: Enforcing" />
 </p>
 
 <!-- 第三排：社区交流 -->
 <p>
-  <a href="https://qm.qq.com/q/s65uJePlgA"><img src="https://img.shields.io/badge/MagicOS10%20%E7%A7%BB%E6%A4%8D%E4%BA%A4%E6%B5%81%E7%BE%A4%20%28%E5%B0%8F%E6%96%B0%20Pro%20GT%29-1070958649-12B7F5?style=flat-square&logo=qq&logoColor=white" alt="MagicOS10 移植交流群-联想小新progt：1070958649" /></a>
+  <a href="https://qm.qq.com/q/s65uJePlgA"><img height="20" src="https://img.shields.io/badge/MagicOS10%20%E7%A7%BB%E6%A4%8D%E4%BA%A4%E6%B5%81%E7%BE%A4%20%28%E5%B0%8F%E6%96%B0%20Pro%20GT%29-1070958649-12B7F5?style=flat-square&logo=qq&logoColor=white" alt="MagicOS10 移植交流群-联想小新progt：1070958649" /></a>
 </p>
 
 <!-- 页内快速导航 -->

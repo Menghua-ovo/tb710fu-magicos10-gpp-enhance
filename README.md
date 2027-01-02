@@ -9,27 +9,26 @@
 
 <p><b>English · <a href="README_CN.md">简体中文</a></b></p>
 
-<p><b>Menghua-ovo · Systemless In-Memory Display, Frame Interpolation &amp; Video Enhancement Module for Lenovo Xiaoxin Pad Pro GT (TB710FU / SM8650Q)</b></p>
 
 <p>Enables <b>game-wide Qualcomm SGSR v1 upscaling + Hexagon HTP v75 hardware G-FRC frame interpolation + FP32 perceptual HDR + native video VPP upscaling/FRC (including PiliPlus &amp; Honor Video)</b> with <b>zero game process injection, zero system partition edits, zero <code>persist.*</code> writes, and SELinux <code>Enforcing</code></b>.</p>
 
 <p>
-  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases/latest"><img src="https://img.shields.io/github/v/release/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&logo=github&label=Release&color=0969da" alt="Latest Release" /></a>
-  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases"><img src="https://img.shields.io/github/downloads/Menghua-ovo/tb710fu-magicos10-gpp-enhance/total?style=flat-square&logo=github&label=Downloads&color=2ea44f" alt="Total Downloads" /></a>
-  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/stargazers"><img src="https://img.shields.io/github/stars/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&logo=github&label=Stars&color=e3b341" alt="GitHub Stars" /></a>
-  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&label=License&color=6e7681" alt="License" /></a>
+  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases/latest"><img height="20" src="https://img.shields.io/github/v/release/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&logo=github&label=Release&color=0969da&cacheSeconds=300" alt="Latest Release" /></a>
+  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases"><img height="20" src="https://img.shields.io/github/downloads/Menghua-ovo/tb710fu-magicos10-gpp-enhance/total?style=flat-square&logo=github&label=Downloads&color=2ea44f&cacheSeconds=300" alt="Total Downloads" /></a>
+  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/stargazers"><img height="20" src="https://img.shields.io/github/stars/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&logo=github&label=Stars&color=e3b341&cacheSeconds=300" alt="GitHub Stars" /></a>
+  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/blob/main/LICENSE"><img height="20" src="https://img.shields.io/github/license/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&label=License&color=6e7681&cacheSeconds=300" alt="License" /></a>
 </p>
 
 <p>
-  <img src="https://img.shields.io/badge/Device-Lenovo%20TB710FU-e2231a?style=flat-square" alt="Device: Lenovo TB710FU" />
-  <img src="https://img.shields.io/badge/SoC-SM8650Q-3253dc?style=flat-square" alt="SoC: SM8650Q" />
-  <img src="https://img.shields.io/badge/OS-MagicOS%2010%20Port-0969da?style=flat-square" alt="OS: MagicOS 10 Port" />
-  <img src="https://img.shields.io/badge/Framework-KernelSU%20%2B%20LSPosed-4c8bf5?style=flat-square" alt="Framework: KernelSU + LSPosed" />
-  <img src="https://img.shields.io/badge/SELinux-Enforcing-2ea44f?style=flat-square" alt="SELinux: Enforcing" />
+  <img height="20" src="https://img.shields.io/badge/Device-Lenovo%20TB710FU-e2231a?style=flat-square" alt="Device: Lenovo TB710FU" />
+  <img height="20" src="https://img.shields.io/badge/SoC-SM8650Q-3253dc?style=flat-square" alt="SoC: SM8650Q" />
+  <img height="20" src="https://img.shields.io/badge/OS-MagicOS%2010%20Port-0969da?style=flat-square" alt="OS: MagicOS 10 Port" />
+  <img height="20" src="https://img.shields.io/badge/Framework-KernelSU%20%2B%20LSPosed-4c8bf5?style=flat-square" alt="Framework: KernelSU + LSPosed" />
+  <img height="20" src="https://img.shields.io/badge/SELinux-Enforcing-2ea44f?style=flat-square" alt="SELinux: Enforcing" />
 </p>
 
 <p>
-  <a href="https://qm.qq.com/q/s65uJePlgA"><img src="https://img.shields.io/badge/MagicOS10%20Port%20QQ%20Group%20(TB710FU)-1070958649-12B7F5?style=flat-square&logo=qq&logoColor=white" alt="QQ Group: 1070958649" /></a>
+  <a href="https://qm.qq.com/q/s65uJePlgA"><img height="20" src="https://img.shields.io/badge/MagicOS10%20Port%20QQ%20Group%20(TB710FU)-1070958649-12B7F5?style=flat-square&logo=qq&logoColor=white" alt="QQ Group: 1070958649" /></a>
 </p>
 
 <p>
