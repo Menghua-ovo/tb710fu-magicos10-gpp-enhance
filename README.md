@@ -86,13 +86,50 @@
 
 ## Perceptual HDR & Visual Engine
 
-| Comparison | In-Process Vulkan Hook (e.g. ChronoEngine) | This Module's Zero-Injection `libMotionEngine.so` |
-| :--- | :--- | :--- |
-| Injection | Injects `.so` into game Vulkan Swapchain | **Zero game injection**; runs inside system `gppservice` RGB→YUV pass |
-| Color Space | Overrides game `ANativeWindow` to 10-bit BT.2020 PQ | Standard 8-bit `ITU-709` UBWC NV12 (anti-cheat safe) |
-| Pipeline | Hardware PQ trigger + tone mapping | **Full `highp` (FP32) single-pass perceptual stack**: UI-safe S-curve, true dark shadow lift, soft gamut roll-off, high-saturation skin protection, `1.0px` CAS micro-clarity, post-mapped SGSR detail recovery |
-| Overhead | Separate full-screen post-processing pass | Fused into the existing RGB→YUV Fragment Shader pass (zero extra VRAM/bandwidth) |
-| Standalone Use | Tied to game render pipeline | Works independently even with `1×` FRC and `Native 1:1` resolution |
+<table>
+  <thead>
+    <tr>
+      <th align="left">Comparison</th>
+      <th align="left">In-Process Vulkan Hook (e.g. ChronoEngine)</th>
+      <th align="left">This Module's Zero-Injection <code>libMotionEngine.so</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Injection</td>
+      <td>Injects <code>.so</code> into game Vulkan Swapchain</td>
+      <td><strong>Zero game injection</strong>; runs inside system <code>gppservice</code> RGB→YUV pass</td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <td>Color Space</td>
+      <td>Overrides game <code>ANativeWindow</code> to 10-bit BT.2020 PQ</td>
+      <td>Standard 8-bit <code>ITU-709</code> UBWC NV12 (anti-cheat safe)</td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <td>Pipeline</td>
+      <td>Hardware PQ trigger + tone mapping</td>
+      <td><strong>Full <code>highp</code> (FP32) single-pass perceptual stack</strong>: UI-safe S-curve, true dark shadow lift, soft gamut roll-off, high-saturation skin protection, <code>1.0px</code> CAS micro-clarity, post-mapped SGSR detail recovery</td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <td>Overhead</td>
+      <td>Separate full-screen post-processing pass</td>
+      <td>Fused into the existing RGB→YUV Fragment Shader pass (zero extra VRAM/bandwidth)</td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <td>Standalone Use</td>
+      <td>Tied to game render pipeline</td>
+      <td>Works independently even with <code>1×</code> FRC and <code>Native 1:1</code> resolution</td>
+    </tr>
+  </tbody>
+</table>
 
 - **Live 50/50 Split-Screen Verification**: Toggle inside the in-game `Frame & Visual` tab to compare raw SDR (left) against active preset/6-slider tuning (right) with an orange divider.
 
@@ -105,15 +142,112 @@
 4. Smooth highlight shoulder (`Highlight Soft`) + chroma-preserving soft gamut roll-off.
 5. White-UI-protected cinema teal/orange & skin-safe `(1 - sat²)` vibrance + `1.0px` CAS halo-free clarity.
 
-| ID | Preset | `vib` | `shad` | `cont` | `temp` | `hiso` | `clar` | Best For |
-| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `0` | **Original (Bypass)** | `0` | `0` | `0` | `0` | `0` | `0` | Pure bypass, zero extra overhead |
-| `1` | **Natural HDR** (Rec.) | `+16` | `12` | `+14` | `0` | `16` | `18` | Balanced daily play, zero clipped UI |
-| `2` | **Vivid Clear** | `+28` | `10` | `+18` | `-4` | `12` | `26` | Anime / open-world titles |
-| `3` | **Dark Night-Vision FPS** | `+10` | `48` | `+10` | `0` | `18` | `28` | Deep shadow visibility + crisp enemy edges |
-| `4` | **Cinema Teal-Orange HDR** | `+18` | `8` | `+20` | `-10` | `18` | `16` | Stylized split-tone cinematic look |
-| `5` | **Warm Paper Eye-Care** | `-8` | `6` | `-6` | `+24` | `38` | `0` | Low blue light for late-night sessions |
-| `6` | **Custom** | `-50..100` | `0..100` | `-30..60` | `-50..50` | `0..100` | `0..100` | Live 6-slider control in sidebar |
+<table>
+  <thead>
+    <tr>
+      <th align="center">ID</th>
+      <th align="left">Preset</th>
+      <th align="center"><code>vib</code></th>
+      <th align="center"><code>shad</code></th>
+      <th align="center"><code>cont</code></th>
+      <th align="center"><code>temp</code></th>
+      <th align="center"><code>hiso</code></th>
+      <th align="center"><code>clar</code></th>
+      <th align="left">Best For</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center"><code>0</code></td>
+      <td><strong>Original (Bypass)</strong></td>
+      <td align="center"><code>0</code></td>
+      <td align="center"><code>0</code></td>
+      <td align="center"><code>0</code></td>
+      <td align="center"><code>0</code></td>
+      <td align="center"><code>0</code></td>
+      <td align="center"><code>0</code></td>
+      <td>Pure bypass, zero extra overhead</td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <td align="center"><code>1</code></td>
+      <td><strong>Natural HDR</strong> (Rec.)</td>
+      <td align="center"><code>+16</code></td>
+      <td align="center"><code>12</code></td>
+      <td align="center"><code>+14</code></td>
+      <td align="center"><code>0</code></td>
+      <td align="center"><code>16</code></td>
+      <td align="center"><code>18</code></td>
+      <td>Balanced daily play, zero clipped UI</td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <td align="center"><code>2</code></td>
+      <td><strong>Vivid Clear</strong></td>
+      <td align="center"><code>+28</code></td>
+      <td align="center"><code>10</code></td>
+      <td align="center"><code>+18</code></td>
+      <td align="center"><code>-4</code></td>
+      <td align="center"><code>12</code></td>
+      <td align="center"><code>26</code></td>
+      <td>Anime / open-world titles</td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <td align="center"><code>3</code></td>
+      <td><strong>Dark Night-Vision FPS</strong></td>
+      <td align="center"><code>+10</code></td>
+      <td align="center"><code>48</code></td>
+      <td align="center"><code>+10</code></td>
+      <td align="center"><code>0</code></td>
+      <td align="center"><code>18</code></td>
+      <td align="center"><code>28</code></td>
+      <td>Deep shadow visibility + crisp enemy edges</td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <td align="center"><code>4</code></td>
+      <td><strong>Cinema Teal-Orange HDR</strong></td>
+      <td align="center"><code>+18</code></td>
+      <td align="center"><code>8</code></td>
+      <td align="center"><code>+20</code></td>
+      <td align="center"><code>-10</code></td>
+      <td align="center"><code>18</code></td>
+      <td align="center"><code>16</code></td>
+      <td>Stylized split-tone cinematic look</td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <td align="center"><code>5</code></td>
+      <td><strong>Warm Paper Eye-Care</strong></td>
+      <td align="center"><code>-8</code></td>
+      <td align="center"><code>6</code></td>
+      <td align="center"><code>-6</code></td>
+      <td align="center"><code>+24</code></td>
+      <td align="center"><code>38</code></td>
+      <td align="center"><code>0</code></td>
+      <td>Low blue light for late-night sessions</td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <td align="center"><code>6</code></td>
+      <td><strong>Custom</strong></td>
+      <td align="center"><code>-50..100</code></td>
+      <td align="center"><code>0..100</code></td>
+      <td align="center"><code>-30..60</code></td>
+      <td align="center"><code>-50..50</code></td>
+      <td align="center"><code>0..100</code></td>
+      <td align="center"><code>0..100</code></td>
+      <td>Live 6-slider control in sidebar</td>
+    </tr>
+  </tbody>
+</table>
 
 </details>
 

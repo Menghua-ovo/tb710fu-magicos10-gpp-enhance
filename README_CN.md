@@ -104,13 +104,50 @@
 
 ### 架构定位：零注入单 Pass 感知色调映射 vs 进程内注入式 PQ HDR
 
-| 对比维度 | 进程内 Vulkan Hook（如 ChronoEngine） | 本模块 `libMotionEngine.so` 零注入管线 |
-| :--- | :--- | :--- |
-| 注入方式 | 向游戏进程内部注入 `.so` 劫持 Vulkan Swapchain | **零游戏注入**，在系统 `gppservice` 独立的 RGB→YUV 硬件转码 Pass 中同 Pass 完成 |
-| 硬件色彩空间 | 可强改游戏 `ANativeWindow` dataspace 为 10-bit BT.2020 PQ，直接拉升屏幕 800 nit 硬件峰值激发亮度 | 输出标准 8-bit `ITU-709` UBWC NV12（不触碰游戏进程 Surface，规避反作弊风险） |
-| 视觉实现原理 | 硬件 HDR 激发 + 色调映射 | **全链路 `highp` (FP32) 单 Pass 感知视效重构**：UI 防爆白感知 S 曲线 + 真暗部提亮 + 色域软滚降 + 高饱和保护润色 + `1.0px` CAS 无光晕微锐化 + SGSR 边缘细节后置无损叠加 |
-| 额外性能开销 | 独立全屏后处理 Pass | 与 SGSR 超分、RGB→YUV 转换**完全融合在同一次 Fragment Shader 采样中**，零额外显存、零额外带宽 |
-| 独立运行支持 | 依赖渲染管线 | 即使关闭插帧（`1×`）与超分（`原生 1:1`），仅开 HDR 也可独立生效 |
+<table>
+  <thead>
+    <tr>
+      <th align="left">对比维度</th>
+      <th align="left">进程内 Vulkan Hook（如 ChronoEngine）</th>
+      <th align="left">本模块 <code>libMotionEngine.so</code> 零注入管线</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>注入方式</td>
+      <td>向游戏进程内部注入 <code>.so</code> 劫持 Vulkan Swapchain</td>
+      <td><strong>零游戏注入</strong>，在系统 <code>gppservice</code> 独立的 RGB→YUV 硬件转码 Pass 中同 Pass 完成</td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <td>硬件色彩空间</td>
+      <td>可强改游戏 <code>ANativeWindow</code> dataspace 为 10-bit BT.2020 PQ，直接拉升屏幕 800 nit 硬件峰值激发亮度</td>
+      <td>输出标准 8-bit <code>ITU-709</code> UBWC NV12（不触碰游戏进程 Surface，规避反作弊风险）</td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <td>视觉实现原理</td>
+      <td>硬件 HDR 激发 + 色调映射</td>
+      <td><strong>全链路 <code>highp</code> (FP32) 单 Pass 感知视效重构</strong>：UI 防爆白感知 S 曲线 + 真暗部提亮 + 色域软滚降 + 高饱和保护润色 + <code>1.0px</code> CAS 无光晕微锐化 + SGSR 边缘细节后置无损叠加</td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <td>额外性能开销</td>
+      <td>独立全屏后处理 Pass</td>
+      <td>与 SGSR 超分、RGB→YUV 转换<strong>完全融合在同一次 Fragment Shader 采样中</strong>，零额外显存、零额外带宽</td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <td>独立运行支持</td>
+      <td>依赖渲染管线</td>
+      <td>即使关闭插帧（<code>1×</code>）与超分（<code>原生 1:1</code>），仅开 HDR 也可独立生效</td>
+    </tr>
+  </tbody>
+</table>
 
 ### 游戏内 50/50 实时分屏验真
 
@@ -137,15 +174,112 @@
 <details>
 <summary><b>点击展开：六档内置视效预设参数表（v1.1.4 标定）</b></summary>
 
-| 编号 | 预设名称 | 鲜艳度 `vib` | 暗部提亮 `shad` | 动态对比 `cont` | 色温冷暖 `temp` | 高光柔化 `hiso` | 局部清晰 `clar` | 专属特性与适用场景 |
-| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `0` | **默认原画** | `0` | `0` | `0` | `0` | `0` | `0` | 完全旁路，零额外采样开销 |
-| `1` | **自然 HDR**（推荐） | `+16` | `12` | `+14` | `0` | `16` | `18` | UI 零爆白、立体通透、护肤自然增艳，适合全天候游玩 |
-| `2` | **鲜艳通透** | `+28` | `10` | `+18` | `-4` | `12` | `26` | 色彩鲜活清透且严控亮黄不溢出，适合二次元大世界 |
-| `3` | **暗区夜视 FPS** | `+10` | `48` | `+10` | `0` | `18` | `28` | 仅精准提亮 `y < 0.22` 真暗部 + `1.0px` 清晰辨敌，不发灰 |
-| `4` | **电影青橙 HDR** | `+18` | `8` | `+20` | `-10` | `18` | `16` | 克制冷青暗场 + 暖金中亮分离色调 + 白底 UI 防染色 |
-| `5` | **暖纸护眼** | `-8` | `6` | `-6` | `+24` | `38` | `0` | 柔和降蓝光 + 平滑压白点防眩光，夜间长时间护眼 |
-| `6` | **自定义微调** | `-50..100` | `0..100` | `-30..60` | `-50..50` | `0..100` | `0..100` | 由游戏内「帧画」页 6 滑块实时自定义驱动 |
+<table>
+  <thead>
+    <tr>
+      <th align="center">编号</th>
+      <th align="left">预设名称</th>
+      <th align="center">鲜艳度 <code>vib</code></th>
+      <th align="center">暗部提亮 <code>shad</code></th>
+      <th align="center">动态对比 <code>cont</code></th>
+      <th align="center">色温冷暖 <code>temp</code></th>
+      <th align="center">高光柔化 <code>hiso</code></th>
+      <th align="center">局部清晰 <code>clar</code></th>
+      <th align="left">专属特性与适用场景</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center"><code>0</code></td>
+      <td><strong>默认原画</strong></td>
+      <td align="center"><code>0</code></td>
+      <td align="center"><code>0</code></td>
+      <td align="center"><code>0</code></td>
+      <td align="center"><code>0</code></td>
+      <td align="center"><code>0</code></td>
+      <td align="center"><code>0</code></td>
+      <td>完全旁路，零额外采样开销</td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <td align="center"><code>1</code></td>
+      <td><strong>自然 HDR</strong>（推荐）</td>
+      <td align="center"><code>+16</code></td>
+      <td align="center"><code>12</code></td>
+      <td align="center"><code>+14</code></td>
+      <td align="center"><code>0</code></td>
+      <td align="center"><code>16</code></td>
+      <td align="center"><code>18</code></td>
+      <td>UI 零爆白、立体通透、护肤自然增艳，适合全天候游玩</td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <td align="center"><code>2</code></td>
+      <td><strong>鲜艳通透</strong></td>
+      <td align="center"><code>+28</code></td>
+      <td align="center"><code>10</code></td>
+      <td align="center"><code>+18</code></td>
+      <td align="center"><code>-4</code></td>
+      <td align="center"><code>12</code></td>
+      <td align="center"><code>26</code></td>
+      <td>色彩鲜活清透且严控亮黄不溢出，适合二次元大世界</td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <td align="center"><code>3</code></td>
+      <td><strong>暗区夜视 FPS</strong></td>
+      <td align="center"><code>+10</code></td>
+      <td align="center"><code>48</code></td>
+      <td align="center"><code>+10</code></td>
+      <td align="center"><code>0</code></td>
+      <td align="center"><code>18</code></td>
+      <td align="center"><code>28</code></td>
+      <td>仅精准提亮 <code>y &lt; 0.22</code> 真暗部 + <code>1.0px</code> 清晰辨敌，不发灰</td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <td align="center"><code>4</code></td>
+      <td><strong>电影青橙 HDR</strong></td>
+      <td align="center"><code>+18</code></td>
+      <td align="center"><code>8</code></td>
+      <td align="center"><code>+20</code></td>
+      <td align="center"><code>-10</code></td>
+      <td align="center"><code>18</code></td>
+      <td align="center"><code>16</code></td>
+      <td>克制冷青暗场 + 暖金中亮分离色调 + 白底 UI 防染色</td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <td align="center"><code>5</code></td>
+      <td><strong>暖纸护眼</strong></td>
+      <td align="center"><code>-8</code></td>
+      <td align="center"><code>6</code></td>
+      <td align="center"><code>-6</code></td>
+      <td align="center"><code>+24</code></td>
+      <td align="center"><code>38</code></td>
+      <td align="center"><code>0</code></td>
+      <td>柔和降蓝光 + 平滑压白点防眩光，夜间长时间护眼</td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <td align="center"><code>6</code></td>
+      <td><strong>自定义微调</strong></td>
+      <td align="center"><code>-50..100</code></td>
+      <td align="center"><code>0..100</code></td>
+      <td align="center"><code>-30..60</code></td>
+      <td align="center"><code>-50..50</code></td>
+      <td align="center"><code>0..100</code></td>
+      <td align="center"><code>0..100</code></td>
+      <td>由游戏内「帧画」页 6 滑块实时自定义驱动</td>
+    </tr>
+  </tbody>
+</table>
 
 </details>
 

@@ -9,7 +9,7 @@
       <stop offset="0" stop-color="#30d158" stop-opacity="0.10"/>
       <stop offset="1" stop-color="#30d158" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="rh_tb710_apple_en_l_hdr" x1="705" y1="30" x2="845" y2="146" gradientUnits="userSpaceOnUse">
+    <linearGradient id="rh_tb710_apple_en_l_hdr" x1="715" y1="30" x2="852" y2="146" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#0071e3"/><stop offset="0.5" stop-color="#30d158"/><stop offset="1" stop-color="#ff9f0a"/>
     </linearGradient>
   </defs>
@@ -17,23 +17,23 @@
   <rect x="1" y="1" width="878" height="176" rx="22" fill="url(#rh_tb710_apple_en_l_g1)"/>
   <rect x="1" y="1" width="878" height="176" rx="22" fill="url(#rh_tb710_apple_en_l_g2)"/>
 
-  <circle cx="812" cy="48" r="46" fill="#ff9f0a" fill-opacity="0.08"/>
-  <rect x="706" y="34" width="136" height="92" rx="16" fill="#ffffff" fill-opacity="0.86" stroke="url(#rh_tb710_apple_en_l_hdr)" stroke-width="2.2"/>
-  <rect x="720" y="48" width="108" height="64" rx="10" stroke="#0071e3" stroke-opacity="0.28" stroke-width="1.2" stroke-dasharray="5 4"/>
-  <path d="M 738 92 L 758 70 L 774 86 L 796 60 L 812 76" stroke="url(#rh_tb710_apple_en_l_hdr)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 744 139 H 804" stroke="#0071e3" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="818" cy="48" r="46" fill="#ff9f0a" fill-opacity="0.08"/>
+  <rect x="716" y="34" width="132" height="90" rx="16" fill="#ffffff" fill-opacity="0.86" stroke="url(#rh_tb710_apple_en_l_hdr)" stroke-width="2.2"/>
+  <rect x="730" y="48" width="104" height="62" rx="10" stroke="#0071e3" stroke-opacity="0.28" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <path d="M 746 90 L 766 68 L 782 84 L 802 58 L 818 74" stroke="url(#rh_tb710_apple_en_l_hdr)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 752 137 H 812" stroke="#0071e3" stroke-width="3.2" stroke-linecap="round"/>
 
   <text x="38" y="56" fill="#1d1d1f" font-family="system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="25" font-weight="700" letter-spacing="0.2">TB710FU GPP/VPP &amp; HDR</text>
   <text x="38" y="88" fill="#515154" font-family="system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="13.2" font-weight="400">Systemless Qualcomm Display &amp; Graphics Enhancement for Xiaoxin Pad Pro GT</text>
 
-  <g font-family="system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="600">
-    <rect x="38.0" y="114" width="151.4" height="27" rx="13.5" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="1.15"/>
-    <text x="113.7" y="131.5" text-anchor="middle" fill="#0071e3">SGSR v1 Upscaling</text>
-    <rect x="197.4" y="114" width="124.0" height="27" rx="13.5" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="1.15"/>
-    <text x="259.3" y="131.5" text-anchor="middle" fill="#0071e3">HTP v75 G-FRC</text>
-    <rect x="329.3" y="114" width="171.5" height="27" rx="13.5" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="1.15"/>
-    <text x="415.1" y="131.5" text-anchor="middle" fill="#0071e3">FP32 HDR · Video VPP</text>
-    <rect x="508.8" y="114" width="154.2" height="27" rx="13.5" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="1.15"/>
-    <text x="585.9" y="131.5" text-anchor="middle" fill="#0071e3">SELinux Enforcing</text>
+  <g font-family="system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="10.8" font-weight="600">
+    <rect x="38.0" y="114" width="127.0" height="27" rx="13.5" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="1.15"/>
+    <text x="101.5" y="131.5" text-anchor="middle" fill="#0071e3">SGSR v1 Upscaling</text>
+    <rect x="173.0" y="114" width="106.1" height="27" rx="13.5" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="1.15"/>
+    <text x="226.0" y="131.5" text-anchor="middle" fill="#0071e3">HTP v75 G-FRC</text>
+    <rect x="287.1" y="114" width="109.5" height="27" rx="13.5" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="1.15"/>
+    <text x="341.8" y="131.5" text-anchor="middle" fill="#0071e3">FP32 HDR · VPP</text>
+    <rect x="404.6" y="114" width="128.9" height="27" rx="13.5" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="1.15"/>
+    <text x="469.0" y="131.5" text-anchor="middle" fill="#0071e3">SELinux Enforcing</text>
   </g>
 </svg>
