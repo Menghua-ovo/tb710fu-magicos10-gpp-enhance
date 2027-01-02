@@ -10,21 +10,13 @@
 <p><b>English · <a href="README_CN.md">简体中文</a></b></p>
 
 
-<p>Enables <b>game-wide Qualcomm SGSR v1 upscaling + Hexagon HTP v75 hardware G-FRC frame interpolation + FP32 perceptual HDR + native video VPP upscaling/FRC (including PiliPlus &amp; Honor Video)</b> with <b>zero game process injection, zero system partition edits, zero <code>persist.*</code> writes, and SELinux <code>Enforcing</code></b>.</p>
+<p><b>Strictly for Lenovo Xiaoxin Pad Pro GT (<code>TB710FU</code>) running a MagicOS 10 Port (requires KernelSU + LSPosed).</b><br />Enables game-wide native Qualcomm upscaling, hardware frame interpolation, perceptual HDR, and video AI upscaling/FRC (including Bilibili, PiliPlus &amp; Honor Video) with built-in 50/50 live split-screen demo, <b>zero game process injection, zero system partition edits, and SELinux <code>Enforcing</code></b>.</p>
 
 <p>
   <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases/latest"><img height="20" src="https://img.shields.io/github/v/release/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&logo=github&label=Release&color=0969da&cacheSeconds=300" alt="Latest Release" /></a>
   <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases"><img height="20" src="https://img.shields.io/github/downloads/Menghua-ovo/tb710fu-magicos10-gpp-enhance/total?style=flat-square&logo=github&label=Downloads&color=2ea44f&cacheSeconds=300" alt="Total Downloads" /></a>
   <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/stargazers"><img height="20" src="https://img.shields.io/github/stars/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&logo=github&label=Stars&color=e3b341&cacheSeconds=300" alt="GitHub Stars" /></a>
-  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/blob/main/LICENSE"><img height="20" src="https://img.shields.io/github/license/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&label=License&color=6e7681&cacheSeconds=300" alt="License" /></a>
-</p>
-
-<p>
-  <img height="20" src="https://img.shields.io/badge/Device-Lenovo%20TB710FU-e2231a?style=flat-square" alt="Device: Lenovo TB710FU" />
-  <img height="20" src="https://img.shields.io/badge/SoC-SM8650Q-3253dc?style=flat-square" alt="SoC: SM8650Q" />
-  <img height="20" src="https://img.shields.io/badge/OS-MagicOS%2010%20Port-0969da?style=flat-square" alt="OS: MagicOS 10 Port" />
-  <img height="20" src="https://img.shields.io/badge/Framework-KernelSU%20%2B%20LSPosed-4c8bf5?style=flat-square" alt="Framework: KernelSU + LSPosed" />
-  <img height="20" src="https://img.shields.io/badge/SELinux-Enforcing-2ea44f?style=flat-square" alt="SELinux: Enforcing" />
+  <img height="20" src="https://img.shields.io/badge/Only-TB710FU%20(MagicOS%2010%20Port)-e2231a?style=flat-square" alt="Device: Lenovo TB710FU MagicOS 10 Port" />
 </p>
 
 <p>
@@ -33,12 +25,12 @@
 </p>
 
 <p>
+  <a href="#hooked-game-assistant-ui--live-interpolation">In-Game UI &amp; 120fps</a> ·
   <a href="#quick-start">Quick Start</a> ·
   <a href="#key-features">Key Features</a> ·
   <a href="#perceptual-hdr--visual-engine">Perceptual HDR Engine</a> ·
   <a href="#runtime-properties--diagnostics">Diagnostics</a> ·
   <a href="#clean-uninstall">Clean Uninstall</a> ·
-  <a href="#feedback--community">Feedback</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases/latest">Download Latest</a>
 </p>
@@ -46,6 +38,31 @@
 </div>
 
 ---
+
+## Hooked Game Assistant UI & Live Interpolation
+
+<p align="center">
+  <img src="assets/preview-ingame-sidebar.jpg" width="94%" alt="TB710FU live capture: hooked Honor Game Assistant Frame & Visual settings panel and active G-FRC 2x 120.0 fps frame interpolation" />
+</p>
+<p align="center"><sub><b>Hooked Game Assistant Settings UI &amp; Active Frame Interpolation</b>: Left sidebar shows the hooked native <b>Frame &amp; Visual</b> tab inside Honor Game Assistant (Qualcomm G-FRC <code>2×</code> interpolation, <code>3.2K</code> target resolution, <code>Sharp</code> SGSR upscaling, and <code>Vivid</code> perceptual HDR), with the live FPS overlay running steadily at <b><code>120.0 fps</code></b> and ~72% of the game viewport unobstructed.</sub></p>
+
+<details>
+<summary><b>📸 View KSU WebUI Sweet-Spot Presets, 10-Point Deep Health Check &amp; Control Center Tiles (3 Screenshots)</b></summary>
+
+<br />
+
+<p align="center">
+  <img src="assets/preview-webui-home.jpg" width="48%" alt="KSU WebUI Home: one-click sweet-spot presets, live pipeline status, and global FRC master toggle" />
+  <img src="assets/preview-webui-check.jpg" width="48%" alt="KSU WebUI 10-point deep health check & auto-repair (10/10 healthy, 0 games in LSPosed scope)" />
+</p>
+<p align="center"><sub><b>Left: KSU WebUI Sweet-Spot Presets &amp; Master Toggle</b> · <b>Right: 10-Point Deep Health Check (verifies 0 games inside LSPosed scope)</b></sub></p>
+
+<p align="center">
+  <img src="assets/preview-control-tiles.jpg" width="76%" alt="MagicOS 10 Control Center Quick Settings tiles: Global FRC, Video AIS, and Video FRC" />
+</p>
+<p align="center"><sub><b>Control Center Quick Tiles</b>: One-tap live toggling for <code>Global FRC</code>, <code>Video AIS</code>, and <code>Video FRC</code>.</sub></p>
+
+</details>
 
 ## Quick Start
 

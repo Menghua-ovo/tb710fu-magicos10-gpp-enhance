@@ -10,26 +10,16 @@
 <p><b><a href="README.md">English</a> · 简体中文</b></p>
 
 
-<p>支持 <b>全游戏高通原生超分（SGSR v1）+ 硬件光流插帧（Hexagon HTP v75 G-FRC）+ 感知 HDR 视效 + 视频原生 VPP 超分补帧（含 PiliPlus / 荣耀视频）</b>，全程 <b>零游戏进程注入、零改系统分区、零 <code>persist.*</code>、SELinux <code>Enforcing</code></b>。</p>
+<p><b>仅面向联想小新平板 Pro GT（<code>TB710FU</code>）刷入 MagicOS 10 移植版使用（需 KernelSU + LSPosed）。</b><br />支持全游戏高通原生超分、硬件光流插帧、感知 HDR 视效与视频（B 站 / PiliPlus / 荣耀视频）AI 超分补帧；内置 50/50 实时分屏对比，<b>零游戏进程注入、零改系统分区、SELinux <code>Enforcing</code></b>。</p>
 
-<!-- 第一排：动态实时徽章 -->
+<!-- 核心徽章与交流群 -->
 <p>
   <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases/latest"><img height="20" src="https://img.shields.io/github/v/release/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&logo=github&label=Release&color=0969da&cacheSeconds=300" alt="Latest Release" /></a>
   <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases"><img height="20" src="https://img.shields.io/github/downloads/Menghua-ovo/tb710fu-magicos10-gpp-enhance/total?style=flat-square&logo=github&label=Downloads&color=2ea44f&cacheSeconds=300" alt="Total Downloads" /></a>
   <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/stargazers"><img height="20" src="https://img.shields.io/github/stars/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&logo=github&label=Stars&color=e3b341&cacheSeconds=300" alt="GitHub Stars" /></a>
-  <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/blob/main/LICENSE"><img height="20" src="https://img.shields.io/github/license/Menghua-ovo/tb710fu-magicos10-gpp-enhance?style=flat-square&label=License&color=6e7681&cacheSeconds=300" alt="License" /></a>
+  <img height="20" src="https://img.shields.io/badge/Only-TB710FU%20(MagicOS%2010%20Port)-e2231a?style=flat-square" alt="Device: Lenovo TB710FU MagicOS 10 Port" />
 </p>
 
-<!-- 第二排：适配环境静态徽章 -->
-<p>
-  <img height="20" src="https://img.shields.io/badge/Device-Lenovo%20TB710FU-e2231a?style=flat-square" alt="Device: Lenovo TB710FU" />
-  <img height="20" src="https://img.shields.io/badge/SoC-SM8650Q-3253dc?style=flat-square" alt="SoC: SM8650Q" />
-  <img height="20" src="https://img.shields.io/badge/OS-MagicOS%2010%20Port-0969da?style=flat-square" alt="OS: MagicOS 10 Port" />
-  <img height="20" src="https://img.shields.io/badge/Framework-KernelSU%20%2B%20LSPosed-4c8bf5?style=flat-square" alt="Framework: KernelSU + LSPosed" />
-  <img height="20" src="https://img.shields.io/badge/SELinux-Enforcing-2ea44f?style=flat-square" alt="SELinux: Enforcing" />
-</p>
-
-<!-- 第三排：社区交流 -->
 <p>
   <a href="https://qm.qq.com/q/8QIkbbEARG"><img height="20" src="https://img.shields.io/badge/%E6%A2%A6%E5%8D%8E%E8%90%A4%E5%BE%8B%C2%B7%E7%8E%A9%E6%9C%BA%E4%BA%A4%E6%B5%81%E7%BE%A4-1139289736-12B7F5?style=flat-square&logo=qq&logoColor=white" alt="QQ 群：梦华萤律 · 玩机开源交流群（1139289736）" /></a>
   <a href="https://qm.qq.com/q/s65uJePlgA"><img height="20" src="https://img.shields.io/badge/MagicOS10%20%E7%A7%BB%E6%A4%8D%E4%BA%A4%E6%B5%81%E7%BE%A4%20%28%E5%B0%8F%E6%96%B0%20Pro%20GT%29-1070958649-12B7F5?style=flat-square&logo=qq&logoColor=white" alt="MagicOS10 移植交流群-联想小新progt：1070958649" /></a>
@@ -37,12 +27,12 @@
 
 <!-- 页内快速导航 -->
 <p>
+  <a href="#游戏管家-hook-界面与实机插帧效果">实机界面与插帧</a> ·
   <a href="#快速上手">快速上手</a> ·
   <a href="#核心特性总览">核心特性</a> ·
   <a href="#全游戏感知-hdr-与视效引擎详解">感知 HDR 引擎</a> ·
   <a href="#实时运行属性与诊断">运行属性与诊断</a> ·
   <a href="#纯净卸载">纯净卸载</a> ·
-  <a href="#反馈与交流">反馈与交流</a> ·
   <a href="CHANGELOG.md">更新日志</a> ·
   <a href="https://github.com/Menghua-ovo/tb710fu-magicos10-gpp-enhance/releases/latest">下载最新版本</a>
 </p>
@@ -50,6 +40,31 @@
 </div>
 
 ---
+
+## 游戏管家 Hook 界面与实机插帧效果
+
+<p align="center">
+  <img src="assets/preview-ingame-sidebar.jpg" width="94%" alt="TB710FU 实机截图：Hook 荣耀游戏管家嵌入原生「帧画」设置面板与 G-FRC 2x 120.0fps 实机插帧效果" />
+</p>
+<p align="center"><sub><b>Hook 游戏管家设置界面与实际插帧运行效果</b>：左侧为 Hook 荣耀游戏管家原生嵌入的「<b>帧画</b>」设置页（当前开启高通 G-FRC <code>2×</code> 插帧、<code>3.2K</code> 目标分辨率、SGSR <code>锐利</code> 超分与 <code>鲜艳通透</code> 视效），画面中央帧率浮球实测稳定跑满 <b><code>120.0 fps</code></b>，右侧约 72% 游戏视野零黑幕遮挡（左下角个人 UID 已脱敏）。</sub></p>
+
+<details>
+<summary><b>📸 展开查看 KSU WebUI 甜点面板、10 项全链路深度体检与控制中心快捷磁贴（3 张）</b></summary>
+
+<br />
+
+<p align="center">
+  <img src="assets/preview-webui-home.jpg" width="48%" alt="KSU WebUI 首页：甜点预设一键套用、运行状态总览与全局插帧总开关" />
+  <img src="assets/preview-webui-check.jpg" width="48%" alt="KSU WebUI 10 项一键深度体检与自愈修复（10/10 全部健康，误入游戏作用域=0）" />
+</p>
+<p align="center"><sub><b>左：KSU WebUI 甜点预设与全局总开关</b> · <b>右：10 项全链路深度体检与自愈修复（自证 LSPosed 误入游戏作用域 = 0）</b></sub></p>
+
+<p align="center">
+  <img src="assets/preview-control-tiles.jpg" width="76%" alt="MagicOS 10 控制中心三枚原生快捷磁贴：全局插帧、视频超分 AIS、视频插帧 FRC" />
+</p>
+<p align="center"><sub><b>控制中心快捷磁贴</b>：<code>全局插帧</code>、<code>视频超分 AIS</code>、<code>视频插帧 FRC</code> 三枚原生磁贴随时一键热切（Wi-Fi 名称已脱敏）。</sub></p>
+
+</details>
 
 ## 快速上手
 
